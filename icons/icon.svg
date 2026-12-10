@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1a1918"/>
+  <!-- three towers with serrated crowns, on an orange podium -->
+  <g fill="#e9e6e0">
+    <path d="M118 400V170l14-22 14 22 14-22 14 22 14-22 14 22v230z"/>
+    <path d="M226 400V120l14-22 14 22 14-22 14 22 14-22 14 22v280z"/>
+    <path d="M334 400V150l14-22 14 22 14-22 14 22 14-22 14 22v250z"/>
+  </g>
+  <g fill="#1a1918" opacity=".55">
+    <rect x="118" y="196" width="84" height="6"/><rect x="118" y="226" width="84" height="6"/><rect x="118" y="256" width="84" height="6"/><rect x="118" y="286" width="84" height="6"/><rect x="118" y="316" width="84" height="6"/><rect x="118" y="346" width="84" height="6"/>
+    <rect x="226" y="146" width="84" height="6"/><rect x="226" y="176" width="84" height="6"/><rect x="226" y="206" width="84" height="6"/><rect x="226" y="236" width="84" height="6"/><rect x="226" y="266" width="84" height="6"/><rect x="226" y="296" width="84" height="6"/><rect x="226" y="326" width="84" height="6"/><rect x="226" y="356" width="84" height="6"/>
+    <rect x="334" y="176" width="84" height="6"/><rect x="334" y="206" width="84" height="6"/><rect x="334" y="236" width="84" height="6"/><rect x="334" y="266" width="84" height="6"/><rect x="334" y="296" width="84" height="6"/><rect x="334" y="326" width="84" height="6"/><rect x="334" y="356" width="84" height="6"/>
+  </g>
+  <rect x="72" y="400" width="368" height="40" fill="#e0601a"/>
+</svg>

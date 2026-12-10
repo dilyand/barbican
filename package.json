@@ -1,0 +1,10 @@
+{
+  "name": "barbican-tour",
+  "private": true,
+  "type": "module",
+  "description": "Self-guided architectural tour of the Barbican Estate, as a phone-first static site.",
+  "scripts": {
+    "check": "node scripts/check-content.mjs",
+    "serve": "npx --yes serve -l 4173 ."
+  }
+}
