@@ -1,6 +1,7 @@
 import {
   meta, stops, parts, themes, themesOutro, beforeYouGo, finish, OFFICIAL_MAP_URL,
 } from "./content/tour.js";
+import { photos } from "./content/photos.js";
 
 /* ───────────────────────── State ───────────────────────── */
 
@@ -155,6 +156,52 @@ const accessLabel = {
   exterior: "Exterior only",
 };
 
+/* ───────────────────────── Photos ───────────────────────── */
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const photoFor = (stopId, itemId) => photos[itemId ? `${stopId}--${itemId}` : stopId];
+
+/** Short attribution line: author linked to the source page, licence linked to its deed. */
+function credit(p) {
+  const lic = p.licenseUrl ? `<a href="${p.licenseUrl}" target="_blank" rel="noopener license">${esc(p.license)}</a>` : esc(p.license);
+  return `Photo: <a href="${p.source}" target="_blank" rel="noopener">${esc(p.author)}</a> · ${lic}`;
+}
+
+/** Full-width photo; tapping opens the viewer. */
+function figure(key, { cls = "", eager = false } = {}) {
+  const p = photos[key];
+  if (!p) return "";
+  return `<figure class="photo ${cls}">
+    <button type="button" class="photo-btn" data-photo="${key}" aria-label="Enlarge photo: ${esc(p.alt)}">
+      <img src="${p.src}" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+    </button>
+    <figcaption>${credit(p)}</figcaption>
+  </figure>`;
+}
+
+/** Small square thumbnail for a look-for item. Sits inside the item's label, so it's a button. */
+function thumb(key) {
+  const p = photos[key];
+  if (!p) return "";
+  return `<button type="button" class="thumb" data-photo="${key}" aria-label="See photo: ${esc(p.alt)}">
+    <img src="${p.src}" alt="" loading="lazy" decoding="async">
+  </button>`;
+}
+
+function openPhoto(key) {
+  const p = photos[key];
+  if (!p) return;
+  openOverlay(`
+    <div class="viewer" role="dialog" aria-modal="true" aria-label="${esc(p.alt)}">
+      <button class="icon-btn viewer-close" type="button" data-act="close-overlay" aria-label="Close">${icon("close")}</button>
+      <img src="${p.src}" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}">
+      <div class="viewer-cap">
+        <p>${esc(p.alt)}</p>
+        <p class="cred">${credit(p)} · <a href="${p.source}" target="_blank" rel="noopener">Wikimedia Commons ↗</a></p>
+      </div>
+    </div>`, "viewer-wrap");
+}
+
 function currentStopIndex() {
   if (state.lastStop && idx[state.lastStop] != null) return idx[state.lastStop];
   return 0;
@@ -207,6 +254,7 @@ function viewHome() {
   return `
   ${topbar("home")}
   <main>
+    ${figure("hero", { cls: "bleed banner", eager: true })}
     <section class="hero">
       <p class="eyebrow">${meta.subtitle}</p>
       <h1>${meta.title}</h1>
@@ -264,6 +312,15 @@ function viewHome() {
 
     <footer class="credits">
       <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Grid references refer to the <a href="${OFFICIAL_MAP_URL}" target="_blank" rel="noopener">official Barbican Estate map</a> (City of London). Opening details change, so check venues' own pages before you go.</p>
+      <details class="photo-credits">
+        <summary>Photo credits</summary>
+        <p>All photos are from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, used under the licences shown. Some are cropped and resized.</p>
+        <ul>${Object.entries(photos).map(([key, p]) => {
+          const [stopId] = key.split("--");
+          const where = key === "hero" ? "Home" : `${idx[stopId] + 1}. ${stops[idx[stopId]].title}`;
+          return `<li><b>${esc(where)}</b>: ${esc(p.alt)}. ${credit(p)}</li>`;
+        }).join("")}</ul>
+      </details>
     </footer>
   </main>`;
 }
@@ -277,7 +334,7 @@ function themeList(withSpotted, focusId) {
       const spotted = withSpotted
         ? `<div class="meter" aria-hidden="true"><i style="width:${items.length ? (got.length / items.length) * 100 : 0}%"></i></div>
            <details class="spotted"><summary>Spotted ${got.length} of ${items.length} tagged details</summary>
-             <ul>${items.map((x) => `<li>${state.checked[x.item.id] ? "✓ " : ""}<a href="#/stop/${x.stop.id}" data-close-sheet>${idx[x.stop.id] + 1}. ${x.stop.title}</a>: ${x.item.text}</li>`).join("")}</ul>
+             <ul>${items.map((x) => `<li>${state.checked[x.item.id] ? "✓ " : ""}<a href="#/stop/${x.stop.id}" data-close-overlay>${idx[x.stop.id] + 1}. ${x.stop.title}</a>: ${x.item.text}</li>`).join("")}</ul>
            </details>`
         : "";
       return `<li class="card ${focusId === t.id ? "focus" : ""}" id="theme-${t.id}">
@@ -322,6 +379,7 @@ function viewStop(id) {
   ${progressStrip(s.id)}
   <main class="has-bar" data-swipe>
     <article class="stop">
+      ${figure(s.id, { cls: "bleed lead", eager: true })}
       <header class="stop-head">
         <p class="eyebrow">Part ${ROMAN[s.part]} · ${part.title}</p>
         <div class="stop-num"><span class="n">${pad(i + 1)}</span><span class="of">/ ${stops.length}</span></div>
@@ -359,12 +417,13 @@ function viewStop(id) {
       ${items.length ? `<section class="block">
         <h2>${s.lookFor.label} · <span class="count-pill" data-count>${got}/${items.length}</span></h2>
         <ul class="checklist">
-          ${items.map((it) => `<li><label>
+          ${items.map((it) => `<li><label class="${photoFor(s.id, it.id) ? "has-thumb" : ""}">
             <input type="checkbox" data-item="${it.id}" ${state.checked[it.id] ? "checked" : ""}>
             <span class="box">${icon("check")}</span>
             <span class="txt"><span class="t">${it.text}</span>
               ${it.themes.length ? `<span class="chips">${it.themes.map((th) => `<button type="button" class="chip" data-theme="${th}">${icon(th)}${themeById[th].short}</button>`).join("")}</span>` : ""}
             </span>
+            ${thumb(`${s.id}--${it.id}`)}
           </label></li>`).join("")}
         </ul>
       </section>` : ""}
@@ -382,7 +441,7 @@ function viewStop(id) {
       ${s.sources ? `<div class="linkrow">${s.sources.map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.label} ↗</a>`).join("")}</div>` : ""}
 
       ${next
-        ? `<a class="next-card" href="#/stop/${next.id}"><span><small>Next · Stop ${i + 2}</small><b>${next.title}</b><span class="t">${next.duration}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
+        ? `<a class="next-card ${photos[next.id] ? "has-img" : ""}" href="#/stop/${next.id}">${photos[next.id] ? `<img src="${photos[next.id].src}" alt="" loading="lazy" decoding="async">` : ""}<span><small>Next · Stop ${i + 2}</small><b>${next.title}</b><span class="t">${next.duration}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
         : `<a class="next-card" href="#/finish"><span><small>Last stop done</small><b>Back to Barbican station</b><span class="t">and some optional extensions</span></span>${icon("next")}</a>`}
     </article>
   </main>
@@ -533,37 +592,52 @@ function viewFinish() {
   </main>`;
 }
 
-/* ───────────────────────── Themes sheet ───────────────────────── */
+/* ───────────────────────── Overlays: themes sheet, photo viewer ───────────────────────── */
+
+/* One overlay at a time (themes sheet or photo viewer). It gets its own history
+   entry, so the phone's back button/gesture closes it instead of leaving the stop. */
+let overlayReturnFocus = null;
+
+function openOverlay(innerHtml, cls) {
+  const had = document.getElementById("overlay");
+  if (had) had.remove();
+  else {
+    overlayReturnFocus = document.activeElement;
+    history.pushState({ overlay: true }, "");
+  }
+  const wrap = document.createElement("div");
+  wrap.id = "overlay";
+  wrap.className = cls;
+  wrap.innerHTML = `<div class="sheet-backdrop" data-act="close-overlay"></div>${innerHtml}`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = "hidden";
+  wrap.querySelector(".icon-btn")?.focus({ preventScroll: true });
+  return wrap;
+}
+
+function closeOverlay(silent) {
+  const el = document.getElementById("overlay");
+  if (!el) return;
+  el.remove();
+  document.body.style.overflow = "";
+  overlayReturnFocus?.focus?.({ preventScroll: true });
+  overlayReturnFocus = null;
+  if (!silent && history.state?.overlay) history.back();
+}
 
 function openThemes(focusId) {
-  closeThemes(true);
-  const wrap = document.createElement("div");
-  wrap.id = "sheet";
-  wrap.innerHTML = `
-    <div class="sheet-backdrop" data-act="close-sheet"></div>
+  const wrap = openOverlay(`
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <header class="sheet-head">
         <h2 id="sheet-title">Look for</h2>
-        <button class="icon-btn" type="button" data-act="close-sheet" aria-label="Close">${icon("close")}</button>
+        <button class="icon-btn" type="button" data-act="close-overlay" aria-label="Close">${icon("close")}</button>
       </header>
       <p class="lede">Seven aspects of the design to keep returning to as you walk.</p>
       ${themeList(true, focusId)}
       <p class="lede" style="margin-top:14px">${themesOutro}</p>
-    </section>`;
-  document.body.appendChild(wrap);
-  document.body.style.overflow = "hidden";
-  history.pushState({ sheet: true }, "");
+    </section>`, "sheet-wrap");
   const target = focusId && wrap.querySelector(`#theme-${focusId}`);
   if (target) target.scrollIntoView({ block: "center" });
-  wrap.querySelector(".icon-btn").focus({ preventScroll: true });
-}
-
-function closeThemes(silent) {
-  const el = document.getElementById("sheet");
-  if (!el) return;
-  el.remove();
-  document.body.style.overflow = "";
-  if (!silent && history.state?.sheet) history.back();
 }
 
 /* ───────────────────────── Map ───────────────────────── */
@@ -601,7 +675,7 @@ function mountMap(focusId) {
     markers[s.id] = L.marker(s.coords, {
       icon: L.divIcon({ className: "", html: `<div class="pin ${cls}">${i + 1}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
       keyboard: true, title: `${i + 1}. ${s.title}`, zIndexOffset: cls.includes("current") ? 1000 : 0,
-    }).addTo(map).bindPopup(`<b>${i + 1}. ${s.title}</b>${s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
+    }).addTo(map).bindPopup(`${photos[s.id] ? `<img class="pop-img" src="${photos[s.id].src}" alt="" loading="lazy">` : ""}<b>${i + 1}. ${s.title}</b>${s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
   });
 
   const estate = L.latLngBounds(stops.filter((s) => s.part > 1).map((s) => s.coords));
@@ -653,7 +727,7 @@ function unmountMap() {
 
 function route() {
   unmountMap();
-  closeThemes(true);
+  closeOverlay(true);
   const [, view, arg] = (location.hash || "#/").split("/");
   let html, after;
   if (view === "stop" && idx[arg] != null) {
@@ -696,12 +770,15 @@ document.addEventListener("click", (e) => {
   const chip = e.target.closest("[data-theme]");
   if (chip) { e.preventDefault(); openThemes(chip.dataset.theme); return; }
 
-  if (e.target.closest("[data-close-sheet]")) { closeThemes(true); return; } // link navigates; hashchange re-renders
+  const photo = e.target.closest("[data-photo]");
+  if (photo) { e.preventDefault(); openPhoto(photo.dataset.photo); return; }
+
+  if (e.target.closest("[data-close-overlay]")) { closeOverlay(true); return; } // link navigates; hashchange re-renders
 
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (!act) return;
   if (act === "themes") openThemes();
-  else if (act === "close-sheet") closeThemes();
+  else if (act === "close-overlay") closeOverlay();
   else if (act === "here") {
     const id = location.hash.split("/")[2];
     if (state.arrivals[id]) delete state.arrivals[id];
@@ -721,11 +798,11 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && document.getElementById("sheet")) closeThemes();
+  if (e.key === "Escape" && document.getElementById("overlay")) closeOverlay();
 });
 
 window.addEventListener("popstate", () => {
-  if (document.getElementById("sheet") && !history.state?.sheet) closeThemes(true);
+  if (document.getElementById("overlay") && !history.state?.overlay) closeOverlay(true);
 });
 
 window.addEventListener("hashchange", route);
@@ -750,6 +827,7 @@ app.addEventListener("touchend", (e) => {
 
 /* ───────────────────────── Boot ───────────────────────── */
 
+if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // each view opens at its top
 route();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

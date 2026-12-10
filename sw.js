@@ -4,7 +4,7 @@
 // Map tiles: cached as you view them, capped, never bulk-downloaded
 // (per the OpenStreetMap tile usage policy).
 
-const VERSION = "v1";
+const VERSION = "v2";
 const APP_CACHE = `barbican-app-${VERSION}`;
 const TILE_CACHE = "barbican-tiles";
 const TILE_LIMIT = 600;
@@ -15,6 +15,7 @@ const APP_FILES = [
   "./styles.css",
   "./app.js",
   "./content/tour.js",
+  "./content/photos.js",
   "./vendor/leaflet.js",
   "./vendor/leaflet.css",
   "./manifest.webmanifest",
@@ -22,6 +23,15 @@ const APP_FILES = [
   "./icons/icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  // Photos (~1.7 MB): precached so they show without signal on the estate.
+  // `npm run check` fails if this list and content/photos.js disagree.
+  ...[
+    "hero", "charterhouse-square", "golden-lane", "golden-lane--gl-2", "fann-street", "beech-street",
+    "beech-gardens", "beech-gardens--bg-1", "beech-gardens--bg-3", "seddon-highwalk", "seddon-highwalk--sh-5",
+    "ironmongers-hall", "wallside", "st-giles", "st-giles--sg-1", "gilbert-bridge", "lakeside-terrace",
+    "lakeside-terrace--lt-1", "barbican-centre", "art-gallery", "sculpture-court", "conservatory",
+    "conservatory--co-5", "speed-house", "silk-street", "london-wall-place",
+  ].map((k) => `./images/${k}.avif`),
 ];
 
 self.addEventListener("install", (event) => {

@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { meta, stops, parts, themes, beforeYouGo, finish } from "../content/tour.js";
+import { photos } from "../content/photos.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const problems = [];
@@ -78,9 +79,35 @@ for (const f of ["index.html", "styles.css", "app.js", "content/tour.js", "vendo
   if (!precached.includes(f)) fail("sw.js", `doesn't precache ./${f}`);
 }
 
+// Photos: every one must attach to something, exist on disk, and carry a usable credit.
+const FREE_LICENCE = /^(CC0|Public domain|CC BY(-SA)? [0-9.]+)$/;
+const stopById = Object.fromEntries(stops.map((s) => [s.id, s]));
+for (const [key, p] of Object.entries(photos)) {
+  const at = `photo "${key}"`;
+  const [stopId, itemId] = key.split("--");
+  if (key !== "hero") {
+    if (!stopById[stopId]) fail(at, `no stop with id "${stopId}"`);
+    else if (itemId && !stopById[stopId].lookFor?.items.some((it) => it.id === itemId)) fail(at, `stop "${stopId}" has no look-for item "${itemId}"`);
+  }
+  if (!p.src || !existsSync(join(root, p.src))) fail(at, `image file ${p.src} not found`);
+  if (!(p.w > 0 && p.h > 0)) fail(at, "needs w and h (prevents the page jumping while it loads)");
+  if (p.w % 2 || p.h % 2) fail(at, `${p.w}x${p.h}: odd dimensions; Chrome may not paint this AVIF`);
+  if (!p.alt || p.alt.length < 15) fail(at, "needs a descriptive alt text");
+  if (!p.author) fail(at, "missing author (licence requires credit)");
+  if (!FREE_LICENCE.test(p.license || "")) fail(at, `licence "${p.license}" isn't one we can use`);
+  if (!/^CC0|Public domain/.test(p.license) && !/^https?:\/\/creativecommons\.org\//.test(p.licenseUrl || "")) fail(at, "missing licenseUrl");
+  if (!/^https:\/\//.test(p.source || "")) fail(at, "missing source URL");
+}
+const swPhotos = [...(sw.match(/\.\.\.\[([\s\S]*?)\]\.map/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+const photoKeys = Object.keys(photos);
+for (const k of photoKeys) if (!swPhotos.includes(k)) fail("sw.js", `doesn't precache photo "${k}"`);
+for (const k of swPhotos) if (!photos[k]) fail("sw.js", `precaches photo "${k}", which isn't in content/photos.js`);
+for (const k of swPhotos) if (!existsSync(join(root, "images", `${k}.avif`))) fail("sw.js", `images/${k}.avif doesn't exist`);
+if (!precached.includes("content/photos.js")) fail("sw.js", "doesn't precache ./content/photos.js");
+
 if (problems.length) {
   console.error(`✗ ${problems.length} problem(s) in tour content:\n  ` + problems.join("\n  "));
   process.exit(1);
 }
 const items = stops.reduce((n, s) => n + (s.lookFor?.items.length || 0), 0);
-console.log(`✓ ${stops.length} stops, ${items} look-for items, ${themes.length} themes, all good.`);
+console.log(`✓ ${stops.length} stops, ${items} look-for items, ${themes.length} themes, ${photoKeys.length} photos, all good.`);
