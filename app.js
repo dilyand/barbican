@@ -689,7 +689,7 @@ function mountMap(focusId) {
   const label = (ix) => {
     const contiguous = ix.every((n, k) => k === 0 || n === ix[k - 1] + 1);
     if (contiguous) return `${ix[0] + 1}–${ix[ix.length - 1] + 1}`;
-    return ix.length <= 3 ? ix.map((n) => n + 1).join(" · ") : `${ix.length} stops`;
+    return `${ix.length} stops`;
   };
   function regroup() {
     const z = map.getZoom();
@@ -700,7 +700,7 @@ function mountMap(focusId) {
       if (taken.has(a)) return;
       const g = [a];
       taken.add(a);
-      stops.forEach((__, b) => { if (!taken.has(b) && pts[a].distanceTo(pts[b]) < 36) { taken.add(b); g.push(b); } });
+      stops.forEach((__, b) => { if (!taken.has(b) && pts[a].distanceTo(pts[b]) < 56) { taken.add(b); g.push(b); } });
       groups.push(g.sort((p, q) => p - q));
     });
     const sig = groups.map((g) => g.join(",")).join("|");
@@ -711,7 +711,7 @@ function mountMap(focusId) {
       if (g.length === 1) { markers[stops[g[0]].id].addTo(stopLayer); return; }
       const cur = g.some((n) => stops[n].id === currentId);
       const done = g.every((n) => state.arrivals[stops[n].id]);
-      const name = `Stops ${label(g)}: tap to zoom in`;
+      const name = `Stops ${g.map((n) => n + 1).join(", ")}: tap to zoom in`;
       const bounds = L.latLngBounds(g.map((n) => stops[n].coords));
       L.marker(bounds.getCenter(), {
         icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin cluster ${done ? "done" : ""} ${cur ? "current" : ""}">${label(g)}</div>`, iconSize: [64, 44], iconAnchor: [32, 22] }),
