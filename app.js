@@ -303,7 +303,7 @@ function viewHome() {
         ${parts.map((p) => {
           const ps = stops.filter((s) => s.part === p.n);
           return `<li><a class="card" href="#/stop/${ps[0].id}">
-            <span class="roman">${ROMAN[p.n]}</span>
+            <span class="roman" aria-hidden="true">${ROMAN[p.n]}</span>
             <span><h3>${p.title}</h3><p>${p.blurb}</p></span>
             <span class="count">${idx[ps[0].id] + 1}–${idx[ps[ps.length - 1].id] + 1}</span>
           </a></li>`;
@@ -499,7 +499,7 @@ function viewRoute() {
     </header>
     ${parts.map((p) => `
       <section class="route-part">
-        <h2><span class="roman">${ROMAN[p.n]}</span>${p.title}</h2>
+        <h2><span class="roman" aria-hidden="true">${ROMAN[p.n]}</span>${p.title}</h2>
         <p>${p.blurb}</p>
         <ol class="rows">${stops.filter((s) => s.part === p.n).map(row).join("")}</ol>
       </section>`).join("")}
@@ -522,6 +522,7 @@ function viewMap(focusId) {
   ${topbar("map")}
   ${progressStrip(state.lastStop)}
   <main class="full">
+    <h1 class="visually-hidden">Map of the tour</h1>
     <div class="map-wrap">
       <div id="map" role="application" aria-label="Map of the tour stops"></div>
       <div class="map-ui">
@@ -800,6 +801,7 @@ function unmountMap() {
 
 /* ───────────────────────── Router ───────────────────────── */
 
+let routed = false;
 function route() {
   unmountMap();
   closeOverlay(true);
@@ -821,6 +823,9 @@ function route() {
   window.scrollTo(0, 0);
   const h1 = app.querySelector("h1");
   document.title = h1 ? `${h1.textContent} · Barbican tour` : "Barbican Estate · architecture tour";
+  // Move focus to the new page's heading so screen readers announce the change.
+  if (h1 && routed) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  routed = true;
   if (after) after();
 }
 
