@@ -176,7 +176,7 @@ main.full { max-width: none; padding: 0; }
 }
 /* credit links are small text, so their tap area is stretched to 44px without moving the layout */
 .photo figcaption a { color: inherit; position: relative; }
-.photo figcaption a::after { content: ""; position: absolute; inset: -15px -6px; }
+.photo figcaption a::after { content: ""; position: absolute; inset: -15px -9px; }
 
 /* edge-to-edge on phones, rounded card on wider screens */
 .photo.bleed { margin-left: calc(-1 * max(16px, env(safe-area-inset-left))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right))); }
@@ -343,7 +343,7 @@ details.block > .inner { padding-bottom: 4px; }
   font: 600 12.5px/1.2 var(--font); cursor: pointer;
 }
 /* stretches the tap area to 44px high without making the chip bigger */
-.chip::after { content: ""; position: absolute; inset: -8px -2px; }
+.chip::after { content: ""; position: absolute; inset: -9px -2px; }
 .chip svg { width: 13px; height: 13px; }
 .count-pill { font-variant-numeric: tabular-nums; color: var(--accent-ink); }
 
