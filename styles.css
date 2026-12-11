@@ -476,7 +476,7 @@ details.block > .inner { padding-bottom: 4px; }
 }
 .pin.done { background: var(--ink); color: var(--bg); }
 .pin.current { background: var(--accent); border-color: #fff; color: #fff; width: 40px; height: 40px; font-size: 16px; }
-.pin.end { border-radius: 8px; font-size: 11px; letter-spacing: 0.02em; }
+.pin.end { width: auto; min-width: 32px; padding: 0 6px; border-radius: 8px; font-size: 12px; letter-spacing: 0.02em; }
 .pin.cluster, .pin.cluster.current { width: auto; min-width: 40px; height: 36px; padding: 0 10px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
 .leaflet-div-icon { background: none; border: 0; }
 /* the marker itself is a 44px tap target; the visible pin is centred inside it */
