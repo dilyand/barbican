@@ -7,7 +7,7 @@
   --ink: #1a1918;
   --ink-2: #4f4b45;
   --line: #c9c3b9;
-  --accent: #e0601a;       /* estate-map orange, for fills */
+  --accent: #c4500d;       /* estate-map orange, deepened so white text on it passes 4.5:1 */
   --accent-ink: #b14508;   /* orange that passes contrast as text on light */
   --on-accent: #fff;
   --ok: #2f6b3a;
