@@ -909,7 +909,19 @@ window.addEventListener("popstate", () => {
   if (document.getElementById("overlay") && !history.state?.overlay) closeOverlay(true);
 });
 
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { route(); trackView(); });
+
+/* Anonymous visit counts (Vercel Web Analytics: no cookies, no personal data).
+   Its automatic tracking ignores #/ routes, so each screen is reported as a virtual page. */
+let lastViewed = null;
+function trackView() {
+  const [, view, arg] = (location.hash || "#/").split("/");
+  const path = view === "stop" && idx[arg] != null ? `/stop/${arg}`
+    : ["route", "map", "finish"].includes(view) ? `/${view}` : "/";
+  if (path === lastViewed) return;
+  lastViewed = path;
+  window.va?.("pageview", { path });
+}
 
 /* Swipe left/right between stops. */
 let touch = null;
@@ -933,6 +945,7 @@ app.addEventListener("touchend", (e) => {
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // each view opens at its top
 route();
+trackView();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

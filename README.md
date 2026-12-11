@@ -11,7 +11,7 @@ It's a static site: plain HTML, CSS and JavaScript, with no build step.
 - **Day-aware.** Weekly closures (the Library on Sundays, The Curve on Mondays) are checked against today.
 - **Look-for checklists**, each item tagged with one of the seven design themes. The themes are always one tap away under *Look for* and summed up at the end.
 - **Map.** OpenStreetMap with numbered pins and "where am I?". Grid references match the [official estate map](https://www.cityoflondon.gov.uk/assets/Services-DCCS/barbican-estate/barbican-estate-map.pdf).
-- **Works offline** after the first visit, and can be added to the home screen. Progress is stored on the device only (localStorage); there are no accounts and no tracking.
+- **Works offline** after the first visit, and can be added to the home screen. Progress is stored on the device only (localStorage); there are no accounts. The only analytics are anonymous visit counts (see Analytics below).
 - **Photos** of most stops (all but The Curve and the Library) and of key details, so you know what you're looking for. Tap to enlarge.
 - Swipe left/right between stops.
 
@@ -57,6 +57,10 @@ Then open http://localhost:4173. A server is needed because ES modules and the s
 ## Deploying
 
 The site is deployed on Vercel as a static site, with no framework and no build command. [`vercel.json`](vercel.json) stops the service worker itself from being cached.
+
+## Analytics
+
+[Vercel Web Analytics](https://vercel.com/docs/analytics) counts visits anonymously: no cookies, no personal data. Its automatic tracking ignores `#/` routes, so `trackView()` in `app.js` reports each screen as a virtual page (`/`, `/stop/<id>`, `/route`, `/map`, `/finish`). In the Vercel dashboard, the Pages table then shows visitors per stop, and `/finish` approximates completions. Custom events (check-ins, ticks, installs) aren't available on the Hobby plan.
 
 ## Credits
 
