@@ -4,7 +4,7 @@
 // Map tiles: cached as you view them, capped, never bulk-downloaded
 // (per the OpenStreetMap tile usage policy).
 
-const VERSION = "v15";
+const VERSION = "v16";
 const APP_CACHE = `barbican-app-${VERSION}`;
 const TILE_CACHE = "barbican-tiles";
 const TILE_LIMIT = 600;
@@ -23,6 +23,7 @@ const APP_FILES = [
   "./icons/icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
   // Photos (~1.7 MB): precached so they show without signal on the estate.
   // `npm run check` fails if this list and content/photos.js disagree.
   ...[
