@@ -33,6 +33,7 @@ export const meta = {
   intro: [
     "The best way to appreciate the Barbican is to approach it from the surrounding city, explore its perimeter, gradually penetrate its interior and experience the contrast between its monumental exterior and surprisingly intimate communal spaces.",
     "This tour has architecture as its main focus, rather than simply treating the Barbican as an arts destination.",
+    "The Barbican was built on a Blitz bomb site as an experiment in city living: a self-contained neighbourhood of homes, schools, a library and an arts centre in the Square Mile. The first stop explains the thinking.",
   ],
   facts: [
     { label: "Duration", value: "5–6½ hours, including lunch" },
@@ -54,7 +55,7 @@ export const beforeYouGo = [
   {
     id: "conservatory",
     title: "Check the Conservatory",
-    text: "It opens only on selected dates. Admission is free but booking is recommended, and extra same-day tickets are released online at <strong>9:30am</strong> on opening days.",
+    text: "It opens only on selected dates. Admission is free but booking is recommended, and extra same-day tickets are released online at <strong>9:30am</strong> on opening days. It is due to close from 2027 for renovation.",
     link: { label: "Conservatory dates and tickets", url: "https://www.barbican.org.uk/conservatory" },
   },
   {
@@ -71,7 +72,7 @@ export const beforeYouGo = [
   {
     id: "private",
     title: "Respect the residents",
-    text: "The Barbican is home to thousands of people. Flats, communal residential corridors, tower rooftops and residents' gardens are not open to the public. Speed House Garden, Thomas More Garden and the wildlife gardens are reserved for residents and their guests.",
+    text: "The Barbican is home to around 4,000 people. Flats, communal residential corridors, tower rooftops and residents' gardens are not open to the public. Speed House Garden, Thomas More Garden and the wildlife gardens are reserved for residents and their guests.",
     link: {
       label: "Source",
       url: "https://www.cityoflondon.gov.uk/services/barbican-estate/barbican-estate-resident-information-pack/barbican-estate-gardens",
@@ -122,7 +123,12 @@ export const stops = [
         { id: "cs-3", text: "The contrast between the traditional London streetscape and the scale of the post-war development.", themes: ["scale"] },
       ],
     },
-    context: ["This is a useful first encounter with the Barbican as a feature of London's skyline."],
+    context: [
+      "This is a useful first encounter with the Barbican as a feature of London's skyline.",
+      "<strong>Why it exists.</strong> Bombing in December 1940 flattened the Cripplegate area, and by 1951 only 48 people still lived in the ward. The City of London Corporation, which governs the Square Mile, first considered commercial development. It chose instead a mostly residential neighbourhood, approved in 1957, to bring people back to live in the City.",
+      "<strong>Who it was for.</strong> Unlike Golden Lane, your next stop, the Barbican was not council housing. The Corporation let its flats at commercial rents, aimed at professionals working in the City, and paid for the project itself.",
+    ],
+    sources: [{ label: "Barbican Estate history", url: "https://en.wikipedia.org/wiki/Barbican_Estate" }],
   },
   {
     id: "golden-lane",
@@ -146,7 +152,8 @@ export const stops = [
       ],
     },
     context: [
-      "Although technically a separate development, Golden Lane was designed by the same architects, <strong>Chamberlin, Powell and Bon</strong>, and is an important precursor to the Barbican.",
+      "Golden Lane was designed by <strong>Chamberlin, Powell and Bon</strong>, who won a 1951–52 competition for it. It was council housing, and the City then commissioned the same architects to design the Barbican.",
+      "Both owe a debt to Le Corbusier's <em>vertical garden city</em>: tall blocks standing in open, landscaped space.",
     ],
     nearby: [{ title: "Residential estate", text: "Golden Lane is a lived-in estate. Keep to the public routes and courtyards." }],
   },
@@ -194,6 +201,7 @@ export const stops = [
     context: [
       "Beech Street reveals one of the fundamental principles of the Barbican: <strong>separating pedestrians from motor vehicles</strong>.",
       "What appears to be ground level once you enter the estate is actually an artificial elevated landscape.",
+      "The idea was bigger than the Barbican. Post-war plans imagined raised “pedways” across the whole City, but only fragments were ever built.",
     ],
     nearby: [{ title: "Cinemas 2 and 3", text: "On Beech Street. Film ticket needed for the cinemas; the café is open to everyone." }],
   },
@@ -248,13 +256,19 @@ export const stops = [
         { id: "sh-2", text: "Narrow openings resembling arrow slits.", themes: ["fortification"] },
         { id: "sh-3", text: "Heavy parapets and cylindrical forms.", themes: ["fortification", "geometry"] },
         { id: "sh-4", text: "Deep shadows and sudden openings onto bright courtyards.", themes: ["scale", "texture"] },
-        { id: "sh-5", text: "The concrete at close range: its rough, bush-hammered finish.", themes: ["texture"] },
+        { id: "sh-5", text: "The concrete at close range: its rough, hammered finish.", themes: ["texture"] },
         { id: "sh-6", text: "From Thomas More Highwalk, look down into Thomas More Garden.", themes: ["landscape"] },
       ],
     },
-    context: ["The rough, <strong>bush-hammered</strong> concrete finish is one of the estate's defining architectural characteristics."],
+    context: [
+      "The rough, hammered concrete finish is one of the estate's defining characteristics. The surface was hammered after casting to expose the granite aggregate, labour-intensive work meant to give it the texture of weathered stone.",
+      "The name <em>barbican</em> comes from an old word for a fortified outpost or gateway, which suits a place that looks like a castle.",
+    ],
     nearby: [{ title: "Thomas More Garden", text: "Residents and their guests only. Enjoy it from the highwalk." }],
-    sources: [{ label: "Source", url: "https://www.cityoflondon.gov.uk/services/barbican-estate/barbican-estate-history" }],
+    sources: [
+      { label: "Source", url: "https://www.cityoflondon.gov.uk/services/barbican-estate/barbican-estate-history" },
+      { label: "Historic England listing", url: "https://historicengland.org.uk/listing/the-list/list-entry/1352667" },
+    ],
   },
   {
     id: "ironmongers-hall",
@@ -275,7 +289,9 @@ export const stops = [
         { id: "ih-2", text: "The juxtaposition of traditional craftsmanship and modernist massing.", themes: ["scale", "texture"] },
       ],
     },
-    context: ["The 1920s building feels almost transplanted into the Barbican."],
+    context: [
+      "Opened in 1925, the hall belongs to the Ironmongers' Company, one of the City's livery companies (historic trade guilds). It predates the estate by decades, so it feels almost transplanted into the Barbican.",
+    ],
     practical: ["The hall is not normally open for casual interior visits. This is an exterior stop."],
   },
   {
@@ -303,7 +319,10 @@ export const stops = [
         { id: "ws-4", text: "The unusual appearance of individual houses within a development dominated by apartment blocks.", themes: ["scale"] },
       ],
     },
-    context: ["This is one of the best places to appreciate the Barbican's variety of housing types."],
+    context: [
+      "A Roman fort stood near here from the 2nd century AD, and the city wall followed around AD 200. Bastions were added later: one near the estate stands on Roman foundations beneath 13th-century stonework.",
+      "This is also one of the best places to see the Barbican's variety of housing types.",
+    ],
   },
   {
     id: "st-giles",
@@ -332,7 +351,8 @@ export const stops = [
       ],
     },
     context: [
-      "The devastation of Cripplegate during the Second World War provided the opportunity for the Barbican development. The survival of the church is an important part of that story.",
+      "The church is older than the district around it: founded in the 11th century or earlier, rebuilt in 1394, and gutted in the Blitz before being restored. The devastation of Cripplegate gave the Barbican its site, and the church's survival is part of that story.",
+      "Milton is buried here, and Oliver Cromwell married here in 1620. John Foxe, Martin Frobisher and John Speed are also commemorated. The estate's names recall them: Cromwell Tower, Frobisher Crescent, Speed House, and Mountjoy House, after Shakespeare's landlord.",
     ],
     practical: ["Normally open daily, with shorter hours on some days."],
     rules: { note: "Normally open daily; shorter hours on some days." },
@@ -422,7 +442,14 @@ export const stops = [
         { id: "bc-6", text: "The way the building creates numerous smaller social spaces.", themes: ["scale"] },
       ],
     },
-    practical: ["The Centre's public foyers are free to explore daily."],
+    context: [
+      "The Centre was the cultural heart of the plan. The Corporation invited the London Symphony Orchestra and the Royal Shakespeare Company to be resident, and the Guildhall School of Music &amp; Drama moved here too. Queen Elizabeth II opened it on 3 March 1982.",
+      "The City acted as patron, and the Corporation still owns and largely funds the Centre.",
+    ],
+    practical: [
+      "The Centre's public foyers are free to explore daily.",
+      "A major renewal is planned, with the Centre due to close from June 2028 to June 2029.",
+    ],
     nearby: [
       { title: "Concert Hall · Barbican Theatre", text: "Performance ticket." },
       { title: "The Pit studio theatre", text: "Performance ticket, when programmed." },
@@ -449,9 +476,7 @@ export const stops = [
       label: "Notice",
       items: [{ id: "cv-1", text: "The long, curving space that follows the perimeter of the Concert Hall.", themes: ["geometry"] }],
     },
-    context: [
-      "The gallery's architecture is unusual because it occupies a long, curving space that follows the perimeter of the Concert Hall. Free contemporary art commissions here often respond to the building itself.",
-    ],
+    context: ["Free contemporary art commissions here often respond to the building itself."],
     practical: ["Free admission. Usually open Tuesday–Sunday, 11am–7pm, while an exhibition is on; it closes between shows."],
     rules: { closedDays: [1], opens: "11:00", closes: "19:00" },
     sources: [{ label: "What's on", url: "https://www.barbican.org.uk/whats-on/art-design" }],
@@ -501,7 +526,6 @@ export const stops = [
         { id: "ag-3", text: "The intimate subsidiary rooms.", themes: ["scale"] },
       ],
     },
-    context: ["The main gallery is architecturally interesting because of its large exhibition volumes, upper-level viewing areas and intimate subsidiary rooms."],
     practical: [
       "You will generally need an exhibition ticket to see the interior.",
       "Allow another hour if you intend to properly explore the exhibition as well.",
@@ -528,7 +552,7 @@ export const stops = [
       ],
     },
     context: ["The court sits directly above the Concert Hall."],
-    practical: ["The court is scheduled for substantial restoration, so check for temporary access restrictions."],
+    practical: ["The court is being renewed (reopening planned for 2030), so check for temporary access restrictions."],
     sources: [{ label: "Sculpture Court project", url: "https://www.barbican.org.uk/sculpture-court-project" }],
   },
   {
@@ -543,6 +567,9 @@ export const stops = [
     highlight: "Arguably the most extraordinary interior in the entire complex.",
     getThere: ["Enter from <strong>Level 3</strong>."],
     onArrival: ["Explore all the internal paths and upper walkways that are open on the day."],
+    context: [
+      "The Conservatory sits on top of the Theatre's fly tower, the tall structure above the stage. Building the Conservatory here hid a bulky concrete stump that was thought unattractive for residents of Cromwell Tower.",
+    ],
     lookFor: {
       label: "Look for",
       items: [
@@ -555,6 +582,7 @@ export const stops = [
     },
     practical: [
       "Admission is free, but it opens only on selected dates. Booking is recommended; additional same-day tickets are released online at 9:30am on opening days.",
+      "It is due to close from 2027 for renovation; check before you go.",
     ],
     rules: { note: "Selected dates only. Check before you go." },
     sources: [{ label: "Dates and tickets", url: "https://www.barbican.org.uk/conservatory" }],
@@ -583,6 +611,10 @@ export const stops = [
         { id: "sp-3", text: "Large buildings are made permeable through openings and passageways.", themes: ["separation"] },
       ],
     },
+    context: [
+      "Speed House, opened in 1969, was the first building completed on the estate. The last, Shakespeare Tower, followed in 1976.",
+      "The Corporation originally let every flat at commercial rents. Since the 1980s, Right to Buy has made nearly all of them privately owned.",
+    ],
     nearby: [{ title: "Speed House Garden", text: "Residents and their guests only." }],
   },
   {
