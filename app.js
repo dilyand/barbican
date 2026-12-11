@@ -710,7 +710,7 @@ function mapStatus(text) {
 /** Says why location failed, using the error code. Only a timeout or lost signal blames the GPS. */
 function locateError(err) {
   if (err?.code === 1) return "Location is blocked for this site. Allow it in your browser's site settings to see where you are.";
-  if (err?.code === 3) return "Still looking for you. GPS is often weak under the highwalks, so try in the open.";
+  if (err?.code === 3) return "Couldn't find you in time. GPS is often weak under the highwalks, so try in the open.";
   return "Couldn't work out where you are. GPS is often weak under the highwalks, so try in the open.";
 }
 
