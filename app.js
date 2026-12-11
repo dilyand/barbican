@@ -673,25 +673,75 @@ function mountMap(focusId) {
   endpoint(meta.start, "START", "start");
   endpoint(meta.finish, "END", "finish");
 
+  const currentId = focusId || state.lastStop;
   stops.forEach((s, i) => {
-    const cls = [state.arrivals[s.id] ? "done" : "", s.id === (focusId || state.lastStop) ? "current" : ""].join(" ");
+    const cls = [state.arrivals[s.id] ? "done" : "", s.id === currentId ? "current" : ""].join(" ");
     markers[s.id] = L.marker(s.coords, {
       icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin ${cls}">${i + 1}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }),
       keyboard: true, title: `${i + 1}. ${s.title}`, zIndexOffset: cls.includes("current") ? 1000 : 0,
-    }).addTo(map).bindPopup(`${photos[s.id] ? `<img class="pop-img" src="${photos[s.id].src}" alt="" loading="lazy">` : ""}<b>${i + 1}. ${s.title}</b>${s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
+    }).bindPopup(`${photos[s.id] ? `<img class="pop-img" src="${photos[s.id].src}" alt="" loading="lazy">` : ""}<b>${i + 1}. ${s.title}</b>${s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
   });
+
+  /* Stops that would overlap at the current zoom (the Barbican Centre ones are ~30 m apart)
+     are drawn as one "12–16" bubble; tapping it zooms in until they separate. */
+  const stopLayer = L.layerGroup().addTo(map);
+  let groupSig = "";
+  const label = (ix) => {
+    const contiguous = ix.every((n, k) => k === 0 || n === ix[k - 1] + 1);
+    if (contiguous) return `${ix[0] + 1}–${ix[ix.length - 1] + 1}`;
+    return ix.length <= 3 ? ix.map((n) => n + 1).join(" · ") : `${ix.length} stops`;
+  };
+  function regroup() {
+    const z = map.getZoom();
+    const pts = stops.map((s) => map.project(s.coords, z));
+    const taken = new Set();
+    const groups = [];
+    stops.forEach((_, a) => {
+      if (taken.has(a)) return;
+      const g = [a];
+      taken.add(a);
+      stops.forEach((__, b) => { if (!taken.has(b) && pts[a].distanceTo(pts[b]) < 36) { taken.add(b); g.push(b); } });
+      groups.push(g.sort((p, q) => p - q));
+    });
+    const sig = groups.map((g) => g.join(",")).join("|");
+    if (sig === groupSig) return; // nothing changed, so leave any open popup alone
+    groupSig = sig;
+    stopLayer.clearLayers();
+    groups.forEach((g) => {
+      if (g.length === 1) { markers[stops[g[0]].id].addTo(stopLayer); return; }
+      const cur = g.some((n) => stops[n].id === currentId);
+      const done = g.every((n) => state.arrivals[stops[n].id]);
+      const name = `Stops ${label(g)}: tap to zoom in`;
+      const bounds = L.latLngBounds(g.map((n) => stops[n].coords));
+      L.marker(bounds.getCenter(), {
+        icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin cluster ${done ? "done" : ""} ${cur ? "current" : ""}">${label(g)}</div>`, iconSize: [64, 44], iconAnchor: [32, 22] }),
+        keyboard: true, title: name, zIndexOffset: cur ? 1000 : 0,
+      }).on("click", () => map.setView(bounds.getCenter(), Math.min(map.getZoom() + 2, 19))).addTo(stopLayer);
+    });
+  }
 
   const estate = L.latLngBounds(stops.filter((s) => s.part > 1).map((s) => s.coords));
   const all = L.latLngBounds(seq);
-  const fit = (which) => map.fitBounds(which === "all" ? all : estate, { padding: [30, 30] });
+  /** "here": the previous, current and next stop, so the map opens where you are rather than on the whole city. */
+  const nearHere = () => {
+    const i = idx[state.lastStop];
+    const pts = [stops[i - 1]?.coords ?? meta.start.coords, stops[i].coords, stops[i + 1]?.coords ?? meta.finish.coords];
+    return L.latLngBounds(pts);
+  };
+  const fit = (which) => {
+    if (which === "here") map.fitBounds(nearHere(), { padding: [50, 50], maxZoom: 17 });
+    else map.fitBounds(which === "all" ? all : estate, { padding: [30, 30] });
+  };
 
   if (focusId && markers[focusId]) {
     map.setView(markers[focusId].getLatLng(), 18);
+    regroup();
     markers[focusId].openPopup();
   } else {
-    const cur = state.lastStop ? stops[idx[state.lastStop]] : null;
-    fit(cur && cur.part === 1 ? "all" : "estate");
+    fit(state.lastStop && idx[state.lastStop] != null ? "here" : "estate");
+    regroup();
   }
+  map.on("zoomend", regroup);
 
   app.querySelectorAll("[data-fit]").forEach((b) => b.addEventListener("click", () => fit(b.dataset.fit)));
   app.querySelector('[data-act="locate"]').addEventListener("click", (e) => toggleLocate(e.currentTarget));
