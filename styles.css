@@ -477,7 +477,8 @@ details.block > .inner { padding-bottom: 4px; }
 .leaflet-popup-content b { display: block; font-size: 16px; }
 .leaflet-popup-content a.go { display: inline-block; margin-top: 8px; font-weight: 700; }
 .leaflet-container a.leaflet-popup-close-button {
-  color: var(--ink-2); width: 44px; height: 44px; padding: 0; font: 26px/44px var(--font);
+  color: var(--ink); width: 44px; height: 44px; padding: 0; font: 26px/44px var(--font);
+  top: 2px; right: 2px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent);
 }
 .leaflet-popup-content b { padding-right: 28px; }
 .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }

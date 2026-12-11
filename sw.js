@@ -4,7 +4,7 @@
 // Map tiles: cached as you view them, capped, never bulk-downloaded
 // (per the OpenStreetMap tile usage policy).
 
-const VERSION = "v6";
+const VERSION = "v7";
 const APP_CACHE = `barbican-app-${VERSION}`;
 const TILE_CACHE = "barbican-tiles";
 const TILE_LIMIT = 600;
