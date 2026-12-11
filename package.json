@@ -5,6 +5,8 @@
   "description": "Self-guided architectural tour of the Barbican Estate, as a phone-first static site.",
   "scripts": {
     "check": "node scripts/check-content.mjs",
+    "photos:find": "python3 -I scripts/photos/find_candidates.py",
+    "photos:download": "python3 -I scripts/photos/download_photos.py",
     "serve": "npx --yes serve -l 4173 ."
   }
 }

@@ -35,13 +35,14 @@ Photos are in `images/` (AVIF, about 1280px wide) and listed with their credits 
 
 Tapping any photo opens it full-screen with its credit. All current photos come from Wikimedia Commons under CC BY / CC BY-SA / CC0, so the author and licence must stay with each one. The check fails if a credit is missing.
 
-To add or replace one:
+To find, add or replace Commons photos, use the scripts in `scripts/photos/`. They need macOS for `sips` and Python 3 with the standard library only. Their working files go in `.photo-work/`, which git ignores.
 
-```bash
-sips -s format avif -s formatOptions 25 photo.jpg --out images/<key>.avif
-```
+1. **Find candidates:** `npm run photos:find -- wallside st-giles` (or no keys, for every stop). Search terms per stop are in `QUERIES` in `find_candidates.py`. With `npm run serve` running, open http://localhost:4173/.photo-work/contact.html. Each thumbnail links to its Commons page and shows its file name.
+2. **Pick:** put the file name under the photo key in [`scripts/photos/picks.json`](scripts/photos/picks.json).
+3. **Download:** `npm run photos:download` handles any pick that has no image yet. Pass keys to redo specific ones, or `--all`. It crops to even dimensions, encodes `images/<key>.avif`, and updates `content/photos.js`: size always, and credit only when the file changed. A new or changed photo gets the alt text `TODO`.
+4. **Finish:** write the alt text, add any new key to the photo list in `sw.js`, then `npm run check`. The check fails until both are done.
 
-Keep both dimensions even, because Chrome won't paint odd-sized AVIFs from this encoder. Then add an entry to `content/photos.js` and add the key to the photo list in `sw.js`.
+To use your own photo instead, encode it with `sips -s format avif -s formatOptions 25 in.jpg --out images/<key>.avif`. Keep both dimensions even, because Chrome won't paint odd-sized AVIFs from this encoder. Then edit its `content/photos.js` entry by hand and remove it from `picks.json`.
 
 If you add or rename an app file, add it to `APP_FILES` in [`sw.js`](sw.js). Bump `VERSION` there whenever you want every phone to drop its old cached copy.
 

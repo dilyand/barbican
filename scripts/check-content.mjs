@@ -92,7 +92,7 @@ for (const [key, p] of Object.entries(photos)) {
   if (!p.src || !existsSync(join(root, p.src))) fail(at, `image file ${p.src} not found`);
   if (!(p.w > 0 && p.h > 0)) fail(at, "needs w and h (prevents the page jumping while it loads)");
   if (p.w % 2 || p.h % 2) fail(at, `${p.w}x${p.h}: odd dimensions; Chrome may not paint this AVIF`);
-  if (!p.alt || p.alt.length < 15) fail(at, "needs a descriptive alt text");
+  if (!p.alt || p.alt.length < 15 || /^TODO/i.test(p.alt)) fail(at, "needs a descriptive alt text");
   if (!p.author) fail(at, "missing author (licence requires credit)");
   if (!FREE_LICENCE.test(p.license || "")) fail(at, `licence "${p.license}" isn't one we can use`);
   if (!/^CC0|Public domain/.test(p.license) && !/^https?:\/\/creativecommons\.org\//.test(p.licenseUrl || "")) fail(at, "missing licenseUrl");
