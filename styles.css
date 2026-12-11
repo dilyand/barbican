@@ -391,6 +391,7 @@ details.block > .inner { padding-bottom: 4px; }
 .bar .here { min-height: 56px; font-size: 17px; padding: 0 12px; gap: 6px; white-space: nowrap; }
 .bar .here.done { font-size: 16px; }
 .bar .here.done { background: var(--surface); border-color: var(--ok); color: var(--ok); }
+.bar .here.confirming { background: var(--warn-bg); border-color: var(--warn-ink); color: var(--warn-ink); }
 .bar .here .undo { font-weight: 500; font-size: 13px; color: var(--ink-2); text-decoration: underline; }
 
 /* ───────── Route ───────── */

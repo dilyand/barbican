@@ -783,8 +783,12 @@ document.addEventListener("click", (e) => {
   else if (act === "close-overlay") closeOverlay();
   else if (act === "here") {
     const id = location.hash.split("/")[2];
-    if (state.arrivals[id]) delete state.arrivals[id];
-    else state.arrivals[id] = Date.now();
+    const btn = e.target.closest("[data-act]");
+    if (state.arrivals[id]) {
+      // Undoing needs a second tap, so a stray tap on this big button can't wipe a check-in.
+      if (btn.dataset.confirm !== "1") { armUndo(btn); return; }
+      delete state.arrivals[id];
+    } else state.arrivals[id] = Date.now();
     state.lastStop = id;
     save();
     const y = window.scrollY;
@@ -798,6 +802,19 @@ document.addEventListener("click", (e) => {
     }
   }
 });
+
+function armUndo(btn) {
+  const original = btn.innerHTML;
+  btn.dataset.confirm = "1";
+  btn.classList.add("confirming");
+  btn.textContent = "Tap again to undo";
+  setTimeout(() => {
+    if (!btn.isConnected || btn.dataset.confirm !== "1") return;
+    delete btn.dataset.confirm;
+    btn.classList.remove("confirming");
+    btn.innerHTML = original;
+  }, 4000);
+}
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.getElementById("overlay")) closeOverlay();
