@@ -12,7 +12,7 @@ It's a static site: plain HTML, CSS and JavaScript, with no build step.
 - **Look-for checklists**, each item tagged with one of the seven design themes. The themes are always one tap away under *Look for* and summed up at the end.
 - **Map.** OpenStreetMap with numbered pins and "where am I?". Grid references match the [official estate map](https://www.cityoflondon.gov.uk/assets/Services-DCCS/barbican-estate/barbican-estate-map.pdf).
 - **Works offline** after the first visit, and can be added to the home screen. Progress is stored on the device only (localStorage); there are no accounts and no tracking.
-- **Photos** of every stop and of key details, so you know what you're looking for. Tap to enlarge.
+- **Photos** of most stops (all but The Curve and the Library) and of key details, so you know what you're looking for. Tap to enlarge.
 - Swipe left/right between stops.
 
 ## Editing the tour
