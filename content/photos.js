@@ -33,11 +33,11 @@ export const photos = {
     source: "https://commons.wikimedia.org/wiki/File:Golden_Lane_Estate_Basterfield_House.jpg",
   },
   "fann-street": {
-    src: "images/fann-street.avif", w: 960, h: 1440,
-    alt: "Cromwell Tower rising high above the surrounding lower buildings",
-    author: "Jim Osley", license: "CC BY-SA 2.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0",
-    source: "https://commons.wikimedia.org/wiki/File:City_of_London,_Cromwell_Tower,_Barbican_-_geograph.org.uk_-_7441541.jpg",
+    src: "images/fann-street.avif", w: 1280, h: 950,
+    alt: "Fann Street sign on the edge of the estate, above a pub tucked beneath a heavy block of rough concrete on dark columns",
+    author: "It's No Game", license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    source: "https://commons.wikimedia.org/wiki/File:Fann_Street.jpg",
   },
   "beech-street": {
     src: "images/beech-street.avif", w: 1280, h: 852,
@@ -185,5 +185,12 @@ export const photos = {
     author: "The wub", license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
     source: "https://commons.wikimedia.org/wiki/File:2_London_Wall_Place,_from_highwalk.jpg",
+  },
+  "library": {
+    src: "images/library.avif", w: 1024, h: 754,
+    alt: "The Barbican Library entrance: a black fascia with brass-handled glass doors, under a coffered concrete ceiling",
+    author: "JuliaC2006 from Rochester, UK", license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    source: "https://commons.wikimedia.org/wiki/File:Barbican_library_(7049041697).jpg",
   },
 };

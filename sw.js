@@ -4,7 +4,7 @@
 // Map tiles: cached as you view them, capped, never bulk-downloaded
 // (per the OpenStreetMap tile usage policy).
 
-const VERSION = "v18";
+const VERSION = "v19";
 const APP_CACHE = `barbican-app-${VERSION}`;
 const TILE_CACHE = "barbican-tiles";
 const TILE_LIMIT = 600;
@@ -31,7 +31,7 @@ const APP_FILES = [
     "beech-gardens", "beech-gardens--bg-1", "beech-gardens--bg-3", "seddon-highwalk", "seddon-highwalk--sh-5",
     "ironmongers-hall", "wallside", "st-giles", "st-giles--sg-1", "gilbert-bridge", "lakeside-terrace",
     "lakeside-terrace--lt-1", "barbican-centre", "art-gallery", "sculpture-court", "conservatory",
-    "conservatory--co-5", "speed-house", "silk-street", "london-wall-place",
+    "conservatory--co-5", "speed-house", "silk-street", "london-wall-place", "library",
   ].map((k) => `./images/${k}.avif`),
 ];
 
