@@ -35,7 +35,7 @@ export const meta = {
     "This tour has architecture as its main focus, rather than simply treating the Barbican as an arts destination.",
   ],
   facts: [
-    { label: "Duration", value: "5–6 hours, including lunch" },
+    { label: "Duration", value: "5–6½ hours, including lunch" },
     { label: "Distance", value: "About 4–5 km on foot" },
     { label: "Start", value: "Farringdon station" },
     { label: "Finish", value: "Barbican station" },
@@ -630,7 +630,7 @@ export const stops = [
 ];
 
 export const finish = {
-  getThere: ["Return west along <strong>London Wall</strong> and <strong>Aldersgate Street</strong> to Barbican station."],
+  getThere: ["Walk west along <strong>London Wall</strong> to <strong>Aldersgate Street</strong>, then turn north and follow it up to Barbican station."],
   extensions: {
     intro: "If you want to extend the tour beyond the immediate neighbourhood:",
     items: [
