@@ -611,6 +611,7 @@ function openOverlay(innerHtml, cls) {
   wrap.innerHTML = `<div class="sheet-backdrop" data-act="close-overlay"></div>${innerHtml}`;
   document.body.appendChild(wrap);
   document.body.style.overflow = "hidden";
+  app.inert = true; // keeps focus and screen readers inside the dialog
   wrap.querySelector(".icon-btn")?.focus({ preventScroll: true });
   return wrap;
 }
@@ -619,6 +620,7 @@ function closeOverlay(silent) {
   const el = document.getElementById("overlay");
   if (!el) return;
   el.remove();
+  app.inert = false;
   document.body.style.overflow = "";
   overlayReturnFocus?.focus?.({ preventScroll: true });
   overlayReturnFocus = null;
