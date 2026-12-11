@@ -232,7 +232,8 @@ function progressStrip(currentId) {
       return `<i class="${cls}"></i>`;
     })
     .join("");
-  return `<a class="progress" href="#/route" aria-label="Route progress: ${Object.keys(state.arrivals).length} of ${stops.length} stops visited">${segs}</a>`;
+  // Display only: at 6px tall it can't be a 44px tap target. The Route button in the top bar goes to the same place.
+  return `<div class="progress" role="img" aria-label="Route progress: ${Object.keys(state.arrivals).length} of ${stops.length} stops visited">${segs}</div>`;
 }
 
 /* ───────────────────────── Views ───────────────────────── */
@@ -664,7 +665,7 @@ function mountMap(focusId) {
   const markers = {};
   const endpoint = (pt, label, id) => {
     markers[id] = L.marker(pt.coords, {
-      icon: L.divIcon({ className: "", html: `<div class="pin end">${label}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] }),
+      icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin end">${label}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }),
       keyboard: true, title: pt.name,
     }).addTo(map).bindPopup(`<b>${pt.name}</b>${id === "finish" ? `<a class="go" href="#/finish">Finishing notes →</a>` : "Start of the tour"}`);
   };
@@ -673,9 +674,8 @@ function mountMap(focusId) {
 
   stops.forEach((s, i) => {
     const cls = [state.arrivals[s.id] ? "done" : "", s.id === (focusId || state.lastStop) ? "current" : ""].join(" ");
-    const size = cls.includes("current") ? 40 : 32;
     markers[s.id] = L.marker(s.coords, {
-      icon: L.divIcon({ className: "", html: `<div class="pin ${cls}">${i + 1}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
+      icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin ${cls}">${i + 1}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }),
       keyboard: true, title: `${i + 1}. ${s.title}`, zIndexOffset: cls.includes("current") ? 1000 : 0,
     }).addTo(map).bindPopup(`${photos[s.id] ? `<img class="pop-img" src="${photos[s.id].src}" alt="" loading="lazy">` : ""}<b>${i + 1}. ${s.title}</b>${s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
   });

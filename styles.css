@@ -81,7 +81,7 @@ p:last-child { margin-bottom: 0; }
   color: var(--bg);
 }
 .brand {
-  display: flex; flex-direction: column; line-height: 1.05;
+  display: flex; flex-direction: column; justify-content: center; min-height: 44px; line-height: 1.05;
   color: inherit; text-decoration: none;
   font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; font-size: 15px;
 }
@@ -141,7 +141,7 @@ main.full { max-width: none; padding: 0; }
 .btn svg { width: 20px; height: 20px; flex: none; }
 
 .linkrow { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
-.linkrow a { font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.linkrow a { font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 
 /* ───────── Alerts & badges ───────── */
 
@@ -172,9 +172,11 @@ main.full { max-width: none; padding: 0; }
 .photo img { display: block; width: 100%; height: auto; object-fit: cover; }
 .photo figcaption {
   padding: 5px 2px 0; text-align: right;
-  font-size: 11.5px; line-height: 1.3; color: var(--ink-2);
+  font-size: 12.5px; line-height: 1.3; color: var(--ink-2);
 }
-.photo figcaption a { color: inherit; }
+/* credit links are small text, so their tap area is stretched to 44px without moving the layout */
+.photo figcaption a { color: inherit; position: relative; }
+.photo figcaption a::after { content: ""; position: absolute; inset: -15px -6px; }
 
 /* edge-to-edge on phones, rounded card on wider screens */
 .photo.bleed { margin-left: calc(-1 * max(16px, env(safe-area-inset-left))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right))); }
@@ -202,7 +204,7 @@ main.full { max-width: none; padding: 0; }
 .leaflet-popup-content .pop-img { display: block; width: 200px; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
 
 .photo-credits { margin-top: 14px; }
-.photo-credits summary { font-weight: 700; cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+.photo-credits summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .photo-credits ul { padding-left: 18px; margin: 6px 0 0; }
 .photo-credits li + li { margin-top: 6px; }
 
@@ -332,13 +334,16 @@ details.block > .inner { padding-bottom: 4px; }
 .checklist input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
 .checklist .txt { font-size: 16.5px; line-height: 1.4; }
 .checklist input:checked ~ .txt .t { color: var(--ink-2); }
-.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px 6px; margin-top: 8px; }
 .chip {
+  position: relative;
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 8px 3px 6px; border-radius: 999px; border: 1px solid var(--line);
+  min-height: 28px; padding: 4px 9px 4px 7px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--bg); color: var(--ink-2);
   font: 600 12.5px/1.2 var(--font); cursor: pointer;
 }
+/* stretches the tap area to 44px high without making the chip bigger */
+.chip::after { content: ""; position: absolute; inset: -8px -2px; }
 .chip svg { width: 13px; height: 13px; }
 .count-pill { font-variant-numeric: tabular-nums; color: var(--accent-ink); }
 
@@ -440,7 +445,7 @@ details.block > .inner { padding-bottom: 4px; }
 .map-ui { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 500; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
 .map-ui > * { pointer-events: auto; }
 .map-ui button {
-  min-height: 40px; padding: 0 14px; border-radius: 999px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   font: 700 14px/1 var(--font); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px;
@@ -464,13 +469,23 @@ details.block > .inner { padding-bottom: 4px; }
 .pin.current { background: var(--accent); border-color: #fff; color: #fff; width: 40px; height: 40px; font-size: 16px; }
 .pin.end { border-radius: 8px; font-size: 10px; letter-spacing: 0.02em; }
 .leaflet-div-icon { background: none; border: 0; }
+/* the marker itself is a 44px tap target; the visible pin is centred inside it */
+.leaflet-marker-icon.pin-wrap { display: grid; place-items: center; }
 .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #1d6cf2; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(29, 108, 242, 0.35); }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
 .leaflet-popup-content { margin: 12px 14px; font: 15px/1.35 var(--font); }
 .leaflet-popup-content b { display: block; font-size: 16px; }
 .leaflet-popup-content a.go { display: inline-block; margin-top: 8px; font-weight: 700; }
-.leaflet-container a.leaflet-popup-close-button { color: var(--ink-2); }
-.leaflet-control-attribution { font-size: 10px; }
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--ink-2); width: 44px; height: 44px; padding: 0; font: 26px/44px var(--font);
+}
+.leaflet-popup-content b { padding-right: 28px; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: 24px; }
+.leaflet-bottom.leaflet-right .leaflet-control-zoom { margin-bottom: 24px; }
+.leaflet-control-attribution { font-size: 12px; }
+.leaflet-control-attribution a { position: relative; }
+.leaflet-control-attribution a::after { content: ""; position: absolute; inset: -15px -6px; }
 
 /* ───────── Themes sheet ───────── */
 
@@ -498,7 +513,7 @@ details.block > .inner { padding-bottom: 4px; }
 .sheet .lede { color: var(--ink-2); font-size: 15.5px; margin-bottom: 12px; }
 .sheet .theme-grid li.focus { outline: 3px solid var(--accent); }
 .spotted { margin-top: 8px; }
-.spotted summary { font-size: 13.5px; font-weight: 700; color: var(--accent-ink); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.spotted summary { font-size: 13.5px; font-weight: 700; color: var(--accent-ink); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .spotted ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
 .spotted li + li { margin-top: 4px; }
 .meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
