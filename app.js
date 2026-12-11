@@ -85,7 +85,7 @@ function schedule() {
 
 function deltaText(d) {
   if (Math.abs(d) < 5) return "Right on your planned pace";
-  return d > 0 ? `${d} min behind plan` : `${-d} min ahead of plan`;
+  return d > 0 ? `${duration(d)} behind plan` : `${duration(-d)} ahead of plan`;
 }
 
 /* Opening rules, evaluated against today and the forecast arrival time. */
@@ -540,11 +540,17 @@ function viewFinish() {
   const sched = schedule();
   const all = allItems();
   const got = all.filter((x) => state.checked[x.item.id]).length;
+  // Once you've reached the last stop, stop the clock at the moment you first open this page.
+  if (sched.live && state.arrivals[stops[stops.length - 1].id] && !state.finishedAt) {
+    state.finishedAt = Date.now();
+    save();
+  }
+  const finished = Boolean(state.finishedAt);
   const stats = sched.live
     ? `<div class="stats">
         <div class="card"><b>${sched.visited}</b><span>Stops</span></div>
         <div class="card"><b>${got}</b><span>Details</span></div>
-        <div class="card"><b>${duration((Date.now() - sched.startedAt) / MIN).replace(" min", "m").replace(" h ", "h ")}</b><span>So far</span></div>
+        <div class="card"><b>${duration(((state.finishedAt || Date.now()) - sched.startedAt) / MIN).replace(" min", "m").replace(" h ", "h ")}</b><span>${finished ? "Total time" : "So far"}</span></div>
       </div>`
     : "";
 
@@ -866,6 +872,7 @@ document.addEventListener("click", (e) => {
       // Undoing needs a second tap, so a stray tap on this big button can't wipe a check-in.
       if (btn.dataset.confirm !== "1") { armUndo(btn); return; }
       delete state.arrivals[id];
+      delete state.finishedAt; // reopening the walk restarts the clock
     } else state.arrivals[id] = Date.now();
     state.lastStop = id;
     save();
