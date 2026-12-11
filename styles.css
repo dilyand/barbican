@@ -453,6 +453,13 @@ details.block > .inner { padding-bottom: 4px; }
 }
 .map-ui button svg { width: 16px; height: 16px; }
 .map-ui button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.map-status {
+  position: absolute; left: 10px; right: 10px; top: 64px; z-index: 500; margin: 0;
+  padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink);
+  border: 1px solid var(--warn-ink); font-size: 14.5px; font-weight: 600; line-height: 1.35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.map-status[hidden] { display: none; }
 .map-note {
   position: absolute; left: 10px; right: 64px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 500;
   padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);

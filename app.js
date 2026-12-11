@@ -529,6 +529,7 @@ function viewMap(focusId) {
         <button type="button" data-fit="all">Whole route</button>
         <button type="button" data-act="locate">${icon("locate")}Where am I?</button>
       </div>
+      <p class="map-status" id="map-status" role="status" hidden></p>
       <p class="map-note">Pins mark stops in order; dashed lines show sequence, not paths. Follow each stop's directions on the highwalks. <a href="${OFFICIAL_MAP_URL}" target="_blank" rel="noopener">Official estate map ↗</a></p>
     </div>
   </main>`;
@@ -696,23 +697,45 @@ function mountMap(focusId) {
   app.querySelector('[data-act="locate"]').addEventListener("click", (e) => toggleLocate(e.currentTarget));
 }
 
+let statusTimer = null;
+function mapStatus(text) {
+  const el = document.getElementById("map-status");
+  if (!el) return;
+  clearTimeout(statusTimer);
+  el.textContent = text;
+  el.hidden = !text;
+  if (text) statusTimer = setTimeout(() => { el.hidden = true; }, 10_000);
+}
+
+/** Says why location failed, using the error code. Only a timeout or lost signal blames the GPS. */
+function locateError(err) {
+  if (err?.code === 1) return "Location is blocked for this site. Allow it in your browser's site settings to see where you are.";
+  if (err?.code === 3) return "Still looking for you. GPS is often weak under the highwalks, so try in the open.";
+  return "Couldn't work out where you are. GPS is often weak under the highwalks, so try in the open.";
+}
+
 function toggleLocate(btn) {
   const L = window.L;
-  if (geoWatch != null) { stopLocate(); btn.classList.remove("on"); return; }
-  if (!("geolocation" in navigator)) { alert("Location isn't available on this device."); return; }
+  if (geoWatch != null) { stopLocate(); btn.classList.remove("on"); mapStatus(""); return; }
+  if (!("geolocation" in navigator)) { mapStatus("Location isn't available on this device."); return; }
+  mapStatus("");
   btn.classList.add("on");
   let me, ring, first = true;
   geoWatch = navigator.geolocation.watchPosition(
     (pos) => {
       if (!map) return;
       const ll = [pos.coords.latitude, pos.coords.longitude];
+      mapStatus("");
       if (!me) {
         ring = L.circle(ll, { radius: pos.coords.accuracy, color: "#1d6cf2", weight: 1, fillOpacity: 0.12 }).addTo(map);
         me = L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }).addTo(map);
       } else { me.setLatLng(ll); ring.setLatLng(ll).setRadius(pos.coords.accuracy); }
       if (first) { map.setView(ll, Math.max(map.getZoom(), 17)); first = false; }
     },
-    () => { stopLocate(); btn.classList.remove("on"); alert("Couldn't get your location. GPS is often weak under the highwalks."); },
+    (err) => {
+      mapStatus(locateError(err));
+      if (err?.code === 1 || !me) { stopLocate(); btn.classList.remove("on"); } // keep tracking only if we already had a fix
+    },
     { enableHighAccuracy: true, maximumAge: 5000 },
   );
 }
