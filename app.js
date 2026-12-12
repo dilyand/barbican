@@ -312,6 +312,7 @@ function viewHome() {
     </section>
 
     <footer class="credits">
+      <p class="licence"><b>Free to use, forever.</b> © 2026 Dilyan Damyanov. An independent guide, not affiliated with the Barbican Centre or the City of London. Tour text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (share it, but don't sell it). Code: <a href="https://github.com/dilyand/barbican" target="_blank" rel="noopener">AGPL-3.0, on GitHub</a>.</p>
       <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Grid references refer to the <a href="${OFFICIAL_MAP_URL}" target="_blank" rel="noopener">official Barbican Estate map</a> (City of London). Opening details change, so check venues' own pages before you go.</p>
       <details class="photo-credits">
         <summary>Photo credits</summary>

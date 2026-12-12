@@ -1,6 +1,7 @@
 {
   "name": "barbican-tour",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Self-guided architectural tour of the Barbican Estate, as a phone-first static site.",
   "scripts": {

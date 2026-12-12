@@ -62,6 +62,16 @@ The site is deployed on Vercel as a static site, with no framework and no build 
 
 [Vercel Web Analytics](https://vercel.com/docs/analytics) counts visits anonymously: no cookies, no personal data. Its automatic tracking ignores `#/` routes, so `trackView()` in `app.js` reports each screen as a virtual page (`/`, `/stop/<id>`, `/route`, `/map`, `/finish`). In the Vercel dashboard, the Pages table then shows visitors per stop, and `/finish` approximates completions. Custom events (check-ins, ticks, installs) aren't available on the Hobby plan.
 
+## Licence
+
+The tour is free to use, forever. It's an independent guide, not affiliated with the Barbican Centre or the City of London.
+
+- **Code** (HTML, CSS, JavaScript, scripts): [GNU AGPL v3.0](LICENSE). If you run a modified version as a website, you must publish your source under the same licence.
+- **Tour content** (the route and all the writing in `content/tour.js`): [CC BY-NC-SA 4.0](content/LICENSE). Share and adapt it with credit, under the same licence, but not for commercial use (no selling it, no paid apps or tours).
+- **Photos and map data** keep their own licences (see Credits).
+
+© 2026 Dilyan Damyanov.
+
 ## Credits
 
 - Photos from [Wikimedia Commons](https://commons.wikimedia.org), credited individually in the app (home page → Photo credits) and in `content/photos.js`. Some are cropped and resized.

@@ -1,0 +1,25 @@
+Tour content licence
+====================
+
+Copyright (c) 2026 Dilyan Damyanov
+
+The tour content in this folder (the route, stop texts, directions,
+timings, look-for checklists, themes and other writing in tour.js) is
+licensed under the Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International licence (CC BY-NC-SA 4.0).
+
+You may share and adapt it, as long as you:
+  - credit "Barbican Estate architecture tour by Dilyan Damyanov" and
+    link to the original;
+  - do not use it for commercial purposes (for example, selling it,
+    or putting it behind a paywall, a paid app or a paid tour); and
+  - share any adaptations under the same licence.
+
+Summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Full legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Not covered by this licence:
+  - Photos: each keeps its own licence from Wikimedia Commons, as
+    credited in photos.js and in the app.
+  - Map data: (c) OpenStreetMap contributors, under the ODbL.
+  - The site's code: licensed under the GNU AGPL v3.0; see ../LICENSE.
