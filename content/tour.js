@@ -55,7 +55,7 @@ export const beforeYouGo = [
   {
     id: "conservatory",
     title: "Check the Conservatory",
-    text: "It opens only on selected dates. Admission is free but booking is recommended, and extra same-day tickets are released online at <strong>9:30am</strong> on opening days. It is due to close from 2027 for renovation.",
+    text: "It opens only on selected dates. Admission is free but booking is recommended, and a limited number of day tickets are released online from <strong>9:30am</strong> on opening days. Renovation works are due to begin in 2027, so check availability.",
     link: { label: "Conservatory dates and tickets", url: "https://www.barbican.org.uk/conservatory" },
   },
   {
@@ -354,8 +354,8 @@ export const stops = [
       "The church is older than the district around it: founded in the 11th century or earlier, rebuilt in 1394, and gutted in the Blitz before being restored. The devastation of Cripplegate gave the Barbican its site, and the church's survival is part of that story.",
       "Milton is buried here, and Oliver Cromwell married here in 1620. John Foxe, Martin Frobisher and John Speed are also commemorated. The estate's names recall them: Cromwell Tower, Frobisher Crescent, Speed House, and Mountjoy House, after Shakespeare's landlord.",
     ],
-    practical: ["Normally open daily, with shorter hours on some days."],
-    rules: { note: "Normally open daily; shorter hours on some days." },
+    practical: ["Open daily, 8am–6pm, except Thursday and Saturday, 11am–4pm."],
+    rules: { note: "Thursday and Saturday 11am–4pm; other days 8am–6pm." },
     sources: [{ label: "Church opening hours", url: "https://www.stgileschurch.com/contact" }],
   },
   {
@@ -448,7 +448,7 @@ export const stops = [
     ],
     practical: [
       "The Centre's public foyers are free to explore daily.",
-      "A major renewal is planned, with the Centre due to close from June 2028 to June 2029.",
+      "A major renewal is due to start in 2027, so some areas may close; check before you go.",
     ],
     nearby: [
       { title: "Concert Hall · Barbican Theatre", text: "Performance ticket." },
@@ -503,7 +503,7 @@ export const stops = [
     context: [
       "It is worth experiencing the quieter, everyday side of the building. The Barbican was conceived as a complete urban neighbourhood, and the library embodies that ambition.",
     ],
-    practical: ["Open Monday–Saturday; closed Sundays."],
+    practical: ["Open Monday–Saturday (until 5:30pm; 7:30pm on Tuesday and Thursday; 4pm on Saturday). Closed Sundays."],
     rules: { closedDays: [0] },
     sources: [{ label: "Library hours", url: "https://www.barbican.org.uk/your-visit/during-your-visit/library" }],
   },
@@ -526,8 +526,9 @@ export const stops = [
         { id: "ag-3", text: "The intimate subsidiary rooms.", themes: ["scale"] },
       ],
     },
+    rules: { closedDays: [1] },
     practical: [
-      "You will generally need an exhibition ticket to see the interior.",
+      "You will generally need an exhibition ticket to see the interior. The gallery is closed on Mondays.",
       "Allow another hour if you intend to properly explore the exhibition as well.",
     ],
   },
@@ -581,8 +582,8 @@ export const stops = [
       ],
     },
     practical: [
-      "Admission is free, but it opens only on selected dates. Booking is recommended; additional same-day tickets are released online at 9:30am on opening days.",
-      "It is due to close from 2027 for renovation; check before you go.",
+      "Admission is free, but it opens only on selected dates. Booking is recommended; a limited number of day tickets are released online from 9:30am on opening days.",
+      "Renovation works are due to begin in 2027 (subject to planning permission), so check availability before you go.",
     ],
     rules: { note: "Selected dates only. Check before you go." },
     sources: [{ label: "Dates and tickets", url: "https://www.barbican.org.uk/conservatory" }],
