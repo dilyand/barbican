@@ -2,6 +2,8 @@
 
 A phone-first, self-guided walking tour of the Barbican Estate in London: four parts, twenty stops, from Farringdon to Barbican station.
 
+**Live at [barbicantour.uk](https://www.barbicantour.uk).**
+
 It's a static site: plain HTML, CSS and JavaScript, with no build step.
 
 ## What it does
@@ -57,6 +59,8 @@ Then open http://localhost:4173. A server is needed because ES modules and the s
 ## Deploying
 
 The site is deployed on Vercel as a static site, with no framework and no build command. [`vercel.json`](vercel.json) stops the service worker itself from being cached.
+
+The domain `barbicantour.uk` is registered at Cloudflare. Its DNS has two CNAME records, `@` and `www`, both pointing to the target Vercel shows under the project's Settings → Domains, set to **DNS only** (not proxied). `www.barbicantour.uk` is the primary domain, and the bare domain redirects to it. `index.html` has a matching `<link rel="canonical">`, so search engines treat the old `barbican-mauve.vercel.app` address as a copy.
 
 ## Analytics
 
