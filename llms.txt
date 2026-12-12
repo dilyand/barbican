@@ -1,0 +1,34 @@
+# Barbican Estate: self-guided architecture walking tour
+
+> A free, phone-first walking guide to the Barbican Estate in London (Brutalist, 1960s–70s): 20 stops from Farringdon station to Barbican station, with directions, what to look for, background and opening information at each stop. 5–6½ hours, including lunch, about 4–5 km on foot.
+
+Tour text is CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): quote and share it with a link back to https://www.barbicantour.uk/, non-commercially. The author asks that it is not used to train AI models. Photos are from Wikimedia Commons under free licences and are credited on each page.
+
+## The tour, in walking order
+
+- [1. Charterhouse Square](https://www.barbicantour.uk/stop/charterhouse-square/): Distant views. 10–15 min
+- [2. Golden Lane Estate](https://www.barbicantour.uk/stop/golden-lane/): Architectural context. 20 min
+- [3. Fann Street and the northern perimeter](https://www.barbicantour.uk/stop/fann-street/): The northern perimeter. 15 min
+- [4. Beech Street](https://www.barbicantour.uk/stop/beech-street/): Street-level infrastructure. 15 min
+- [5. Beech Gardens and Bryer Court](https://www.barbicantour.uk/stop/beech-gardens/): Landscape and housing. 20 min
+- [6. Seddon Highwalk and Lauderdale Tower](https://www.barbicantour.uk/stop/seddon-highwalk/): Fortress-like architecture. 15 min
+- [7. Ironmongers' Hall](https://www.barbicantour.uk/stop/ironmongers-hall/): Architectural contrast. 10–15 min, optional detour
+- [8. Wallside and the Roman and medieval walls](https://www.barbicantour.uk/stop/wallside/): Ancient walls and modern housing. 15 min
+- [9. St Giles' without Cripplegate](https://www.barbicantour.uk/stop/st-giles/): Historic interior. 20 min
+- [10. Gilbert Bridge](https://www.barbicantour.uk/stop/gilbert-bridge/): Panoramic estate views. 10–15 min
+- [11. Lakeside Terrace](https://www.barbicantour.uk/stop/lakeside-terrace/): Lunch. 40 min, including lunch
+- [12. Barbican Centre — public foyers](https://www.barbicantour.uk/stop/barbican-centre/): Public interiors. 30–40 min
+- [13. The Curve](https://www.barbicantour.uk/stop/the-curve/): Gallery. 20–30 min, optional detour
+- [14. Barbican Library](https://www.barbicantour.uk/stop/library/): The everyday side. 15 min, optional detour
+- [15. Barbican Art Gallery](https://www.barbicantour.uk/stop/art-gallery/): Architecture and art. 20 min minimum, optional detour
+- [16. Sculpture Court and Frobisher Crescent](https://www.barbicantour.uk/stop/sculpture-court/): The great crescent. 15 min
+- [17. Barbican Conservatory](https://www.barbicantour.uk/stop/conservatory/): Tropical gardens. 30–45 min
+- [18. Speed House and the eastern highwalks](https://www.barbicantour.uk/stop/speed-house/): Eastern perimeter. 15 min
+- [19. Guildhall School and Silk Street](https://www.barbicantour.uk/stop/silk-street/): The understated entrance. 10 min
+- [20. London Wall Place](https://www.barbicantour.uk/stop/london-wall-place/): Southern perspective. 15–20 min
+
+## Optional
+
+- [The whole tour as one Markdown file](https://www.barbicantour.uk/llms-full.txt): every stop, in order, with practical details and sources
+- [Interactive app](https://www.barbicantour.uk/): map, checklist and offline use, for people on the route
+- [Source code and content on GitHub](https://github.com/dilyand/barbican)

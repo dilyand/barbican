@@ -4,7 +4,7 @@
 // Map tiles: cached as you view them, capped, never bulk-downloaded
 // (per the OpenStreetMap tile usage policy).
 
-const VERSION = "v20";
+const VERSION = "v21";
 const APP_CACHE = `barbican-app-${VERSION}`;
 const TILE_CACHE = "barbican-tiles";
 const TILE_LIMIT = 600;
@@ -57,6 +57,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin === self.location.origin) {
+    // The static stop pages (/stop/<id>/) are for search visitors: always fetch those fresh and never
+    // let them overwrite the cached app shell. Only the app's own entry point maps to index.html.
+    const isShell = url.pathname === "/" || url.pathname === "/index.html";
+    if (req.mode === "navigate" && !isShell) {
+      event.respondWith(fetch(req).catch(async () => (await caches.match("./index.html")) || new Response("Offline", { status: 503 })));
+      return;
+    }
     event.respondWith(staleWhileRevalidate(req));
   }
 });

@@ -22,10 +22,11 @@ It's a static site: plain HTML, CSS and JavaScript, with no build step.
 All content is in [`content/tour.js`](content/tour.js). The comment at the top documents every field. After editing:
 
 ```bash
+npm run seo     # regenerates the crawler-facing files below
 npm run check
 ```
 
-That checks ids, coordinates, theme tags, opening-rule formats and the service worker's file list.
+That checks ids, coordinates, theme tags, opening-rule formats and the service worker's file list, and fails if the generated search files are out of date (so forgetting `npm run seo` can't reach production unnoticed).
 
 ### Photos
 
@@ -61,6 +62,18 @@ Then open http://localhost:4173. A server is needed because ES modules and the s
 The site is deployed on Vercel as a static site, with no framework and no build command. [`vercel.json`](vercel.json) stops the service worker itself from being cached.
 
 The domain `barbicantour.uk` is registered at Cloudflare. Its DNS has two CNAME records, `@` and `www`, both pointing to the target Vercel shows under the project's Settings → Domains, set to **DNS only** (not proxied). `www.barbicantour.uk` is the primary domain, and the bare domain redirects to it. `index.html` has a matching `<link rel="canonical">`, so search engines treat the old `barbican-mauve.vercel.app` address as a copy.
+
+## Search engines and AI agents
+
+The app lives at `#/` URLs, and crawlers ignore everything after `#`, so on its own the site would be one near-empty page. [`scripts/build-seo.mjs`](scripts/build-seo.mjs) generates, from `content/tour.js` and `content/photos.js`, everything they can read. Run it with `npm run seo` after editing content, and commit the output:
+
+- `stop/<id>/index.html`: one plain page per stop (text, photo credits, sources, a button into the app). Search results link here.
+- `sitemap.xml`, `llms.txt` and `llms-full.txt` (the whole tour as Markdown, for AI agents).
+- Two marked regions of `index.html`: JSON-LD (`TouristTrip`) in the head, and a text version of the home page inside `#app`. A one-line script adds `js` to `<html>` before first paint, and `styles.css` hides that text when JavaScript is on, so phones never see it.
+
+`robots.txt` and `static-page.css` are written by hand. `robots.txt` lets search engines and AI answer bots in and blocks AI training crawlers (the tour text is CC BY-NC-SA, and the author doesn't want it used for training). `images/social.jpg` (1200×630, cropped from the hero photo, so it carries the hero's CC BY-SA credit) is the link-preview image, because WhatsApp and iMessage don't show AVIF.
+
+`vercel.json` sets `trailingSlash` so every stop has one URL, `/stop/<id>/`. The service worker fetches those pages from the network instead of serving the cached app shell.
 
 ## Analytics
 
