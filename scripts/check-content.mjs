@@ -98,6 +98,13 @@ for (const [key, p] of Object.entries(photos)) {
   if (!/^CC0|Public domain/.test(p.license) && !/^https?:\/\/creativecommons\.org\//.test(p.licenseUrl || "")) fail(at, "missing licenseUrl");
   if (!/^https:\/\//.test(p.source || "")) fail(at, "missing source URL");
 }
+// Firefox can't show AVIFs stored as a grid of tiles (which `sips` writes).
+for (const [key, p] of Object.entries(photos)) {
+  if (!p.src || !existsSync(join(root, p.src))) continue;
+  const bytes = readFileSync(join(root, p.src), "latin1");
+  // An "infe" box declares each item's type, after a 2-byte (v2) or 4-byte (v3) id.
+  if (/infe(\x02[\s\S]{7}|\x03[\s\S]{9})grid/.test(bytes)) fail(`photo "${key}"`, "tiled (grid) AVIF, which Firefox can't show: re-encode it as in the README");
+}
 const swPhotos = [...(sw.match(/\.\.\.\[([\s\S]*?)\]\.map/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const photoKeys = Object.keys(photos);
 for (const k of photoKeys) if (!swPhotos.includes(k)) fail("sw.js", `doesn't precache photo "${k}"`);

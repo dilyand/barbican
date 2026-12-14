@@ -8,15 +8,16 @@ and keep content/photos.js in step.
 For each key it:
   1. fetches the Commons file's licence and author, and a standard-size thumbnail
      (1920px wide for "hero", 1280 for landscape, 960 for portrait);
-  2. crops to even dimensions (Chrome won't paint odd-sized AVIFs from sips)
-     and encodes images/<key>.avif at quality 25;
+  2. crops to even dimensions, converts to sRGB and encodes images/<key>.avif
+     as a single AV1 frame. (`sips` can write AVIF itself, but as a grid of
+     tiles, which Firefox can't show.)
   3. updates w/h/credit in content/photos.js. A new key gets an entry with
      alt "TODO: …", which `npm run check` rejects until you write a real alt text.
 
-macOS only (uses `sips`). Standard library only. Afterwards: add any new key
+macOS only (uses `sips`), and needs `ffmpeg` (brew install ffmpeg). Python standard library only. Afterwards: add any new key
 to the photo list in sw.js, write the alt text, and run `npm run check`.
 """
-import html, json, re, subprocess, sys, time, urllib.parse, urllib.request
+import html, json, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,7 +27,8 @@ PHOTOS_JS = ROOT / "content" / "photos.js"
 RAW = ROOT / ".photo-work" / "raw"
 UA = "tour-photo-picker/1.0 (static site builder; python-urllib)"
 API = "https://commons.wikimedia.org/w/api.php"
-QUALITY = "25"
+CRF = "44"  # AV1 quality: lower is better and bigger
+SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 FREE = re.compile(r"^(CC0|Public domain|CC BY(-SA)? [0-9.]+)$")
 
 
@@ -41,8 +43,11 @@ def fetch(url, params=None):
         except Exception as e:
             if attempt == 3:
                 raise
-            print(f"  retrying ({e})")
-            time.sleep(4 * (attempt + 1))
+            # When Commons rate-limits (429) it says how long to wait in Retry-After.
+            after = getattr(e, "headers", None) and e.headers.get("Retry-After")
+            wait = int(after) if after and after.isdigit() else 30 * (attempt + 1)
+            print(f"  retrying in {wait}s ({e})")
+            time.sleep(wait)
 
 
 def text(s):
@@ -63,6 +68,17 @@ def info(file, width):
 def dims(path):
     out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)], capture_output=True, text=True).stdout
     return int(re.search(r"pixelWidth: (\d+)", out)[1]), int(re.search(r"pixelHeight: (\d+)", out)[1])
+
+
+def encode(raw, out):
+    png = raw.with_suffix(".png")
+    subprocess.run(["sips", "-s", "format", "png", "-m", SRGB, str(raw), "--out", str(png)], check=True, capture_output=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(png),
+                    "-vf", "scale=out_color_matrix=bt601:out_range=full,format=yuv420p",
+                    "-frames:v", "1", "-c:v", "libsvtav1", "-preset", "3", "-crf", CRF,
+                    "-color_range", "pc", "-colorspace", "smpte170m",
+                    "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", str(out)],
+                   check=True, env={**os.environ, "SVT_LOG": "1"})  # 1 = errors only
 
 
 def js(s):
@@ -90,8 +106,7 @@ def process(key, file):
         subprocess.run(["sips", "-c", str(h - h % 2), str(w - w % 2), str(raw)], check=True, capture_output=True)
     IMAGES.mkdir(exist_ok=True)
     out = IMAGES / f"{key}.avif"
-    subprocess.run(["sips", "-s", "format", "avif", "-s", "formatOptions", QUALITY, str(raw), "--out", str(out)],
-                   check=True, capture_output=True)
+    encode(raw, out)
     w, h = dims(out)
     author = re.sub(r"\s+", " ", text(md.get("Artist", {}).get("value"))).replace("User:", "") or "Unknown"
     credit = {
@@ -130,6 +145,8 @@ def update_photos_js(key, w, h, credit):
 
 
 def main():
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg is needed to encode the photos: brew install ffmpeg")
     picks = json.loads(PICKS.read_text())
     args = sys.argv[1:]
     if "--all" in args:

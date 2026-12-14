@@ -38,14 +38,20 @@ Photos are in `images/` (AVIF, about 1280px wide) and listed with their credits 
 
 Tapping any photo opens it full-screen with its credit. All current photos come from Wikimedia Commons under CC BY / CC BY-SA / CC0, so the author and licence must stay with each one. The check fails if a credit is missing.
 
-To find, add or replace Commons photos, use the scripts in `scripts/photos/`. They need macOS for `sips` and Python 3 with the standard library only. Their working files go in `.photo-work/`, which git ignores.
+To find, add or replace Commons photos, use the scripts in `scripts/photos/`. They need macOS for `sips`, `ffmpeg` (`brew install ffmpeg`) and Python 3 with the standard library only. Their working files go in `.photo-work/`, which git ignores.
 
 1. **Find candidates:** `npm run photos:find -- wallside st-giles` (or no keys, for every stop). Search terms per stop are in `QUERIES` in `find_candidates.py`. With `npm run serve` running, open http://localhost:4173/.photo-work/contact.html. Each thumbnail links to its Commons page and shows its file name.
 2. **Pick:** put the file name under the photo key in [`scripts/photos/picks.json`](scripts/photos/picks.json).
-3. **Download:** `npm run photos:download` handles any pick that has no image yet. Pass keys to redo specific ones, or `--all`. It crops to even dimensions, encodes `images/<key>.avif`, and updates `content/photos.js`: size always, and credit only when the file changed. A new or changed photo gets the alt text `TODO`.
+3. **Download:** `npm run photos:download` handles any pick that has no image yet. Pass keys to redo specific ones, or `--all`. It crops to even dimensions, converts to sRGB, encodes `images/<key>.avif`, and updates `content/photos.js`: size always, and credit only when the file changed. A new or changed photo gets the alt text `TODO`.
 4. **Finish:** write the alt text, add any new key to the photo list in `sw.js`, then `npm run check`. The check fails until both are done.
 
-To use your own photo instead, encode it with `sips -s format avif -s formatOptions 25 in.jpg --out images/<key>.avif`. Keep both dimensions even, because Chrome won't paint odd-sized AVIFs from this encoder. Then edit its `content/photos.js` entry by hand and remove it from `picks.json`.
+To use your own photo instead, encode it with the command below, then edit its `content/photos.js` entry by hand and remove it from `picks.json`. Both dimensions must be even.
+
+```bash
+ffmpeg -i in.jpg -vf scale=out_color_matrix=bt601:out_range=full,format=yuv420p -frames:v 1 -c:v libsvtav1 -crf 44 -color_range pc -colorspace smpte170m -color_primaries bt709 -color_trc iec61966-2-1 images/<key>.avif
+```
+
+Don't make AVIFs with `sips`: it can store them as a grid of tiles, which Firefox can't show. `npm run check` rejects those.
 
 If you add or rename an app file, add it to `APP_FILES` in [`sw.js`](sw.js). Bump `VERSION` there whenever you want every phone to drop its old cached copy.
 
