@@ -287,7 +287,7 @@ footer.credits { margin-top: 40px; font-size: 13px; color: var(--ink-2); }
 .meta li { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .meta li svg { width: 15px; height: 15px; }
 .meta li.time.behind { border-color: var(--accent); }
-.meta li small { font-weight: 500; color: var(--ink-2); }
+.meta li small { font-size: 12px; font-weight: 500; color: var(--ink-2); }
 
 .highlight {
   margin: 18px 0 0; padding: 14px 16px;
