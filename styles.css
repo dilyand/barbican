@@ -439,7 +439,8 @@ details.block > .inner { padding-bottom: 4px; }
 
 /* ───────── Map ───────── */
 
-.map-wrap { position: relative; height: calc(100dvh - var(--top-h) - 6px - env(safe-area-inset-top)); }
+/* isolation: Leaflet's layers go up to z-index 1000; without it they cover the Look for sheet. */
+.map-wrap { position: relative; isolation: isolate; height: calc(100dvh - var(--top-h) - 6px - env(safe-area-inset-top)); }
 #map { position: absolute; inset: 0; background: var(--surface-2); }
 .osm-tiles { filter: grayscale(1) contrast(1.05) brightness(1.02); }
 @media (prefers-color-scheme: dark) { .osm-tiles { filter: grayscale(1) invert(1) contrast(0.9) brightness(0.85); } }
