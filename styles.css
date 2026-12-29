@@ -256,7 +256,7 @@ main.full { max-width: none; padding: 0; }
 .today .alerts { margin-top: 0; }
 
 .theme-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.theme-grid li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 12px 14px; }
+.theme-grid > li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 12px 14px; }
 .theme-grid h3 { font-size: 16.5px; }
 .theme-grid p { font-size: 15px; color: var(--ink-2); }
 .glyph {
