@@ -486,7 +486,7 @@ details.block > .inner { padding-bottom: 4px; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
 .leaflet-popup-content { margin: 12px 14px; font: 15px/1.35 var(--font); }
 .leaflet-popup-content b { display: block; font-size: 16px; }
-.leaflet-popup-content a.go { display: flex; align-items: center; min-height: 44px; font-weight: 700; }
+.leaflet-popup-content a.go { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent-ink); }
 .leaflet-container a.leaflet-popup-close-button {
   color: var(--ink); width: 44px; height: 44px; padding: 0; font: 26px/44px var(--font);
   top: 2px; right: 2px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 88%, transparent);
