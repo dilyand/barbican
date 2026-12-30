@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { meta, stops, parts, themes, beforeYouGo, finish } from "../content/tour.js";
 import { photos } from "../content/photos.js";
+import { closureDate } from "../lib/closure.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const problems = [];
@@ -58,6 +59,10 @@ stops.forEach((s, i) => {
     for (const d of r.closedDays || []) if (!Number.isInteger(d) || d < 0 || d > 6) fail(at, `closedDays has ${d}; use 0 (Sun) to 6 (Sat)`);
     for (const k of ["opens", "closes"]) if (r[k] && !HHMM.test(r[k])) fail(at, `rules.${k} "${r[k]}" is not HH:MM`);
   }
+  if (s.closure) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.closure.from || "") || closureDate(s) === "Invalid Date") fail(at, `closure.from "${s.closure.from}" is not a YYYY-MM-DD date`);
+    for (const f of ["label", "outlook"]) if (!s.closure[f]) fail(at, `closure needs ${f}`);
+  }
   for (const src of s.sources || []) if (!/^https:\/\//.test(src.url)) fail(at, `source URL must be https: ${src.url}`);
 });
 
@@ -75,7 +80,7 @@ for (const t of themes) {
 const sw = readFileSync(join(root, "sw.js"), "utf8");
 const precached = [...sw.matchAll(/"\.\/([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
 for (const f of precached) if (!existsSync(join(root, f))) fail("sw.js", `precaches ./${f}, which doesn't exist`);
-for (const f of ["index.html", "styles.css", "app.js", "content/tour.js", "lib/report.js", "vendor/leaflet.js"]) {
+for (const f of ["index.html", "styles.css", "app.js", "content/tour.js", "lib/report.js", "lib/closure.js", "vendor/leaflet.js"]) {
   if (!precached.includes(f)) fail("sw.js", `doesn't precache ./${f}`);
 }
 

@@ -11,6 +11,7 @@ It's a static site: plain HTML, CSS and JavaScript, with no build step.
 - **One stop at a time.** Each stop runs in the order you need it: *getting there → when you arrive → what to look for → background → practical → also here*. Directions collapse once you check in.
 - **"I'm here" check-ins.** Times for the rest of the route re-forecast from your actual pace. You'll see a warning if you're due to reach somewhere after it closes.
 - **Day-aware.** Weekly closures (the Library on Sundays, The Curve on Mondays) are checked against today.
+- **Long-term closures.** A stop with a `closure` date greys itself out from that day. It keeps its number and page, but navigation, timings and progress skip it.
 - **Look-for checklists**, each item tagged with one of the seven design themes. The themes are always one tap away under *Look for* and summed up at the end.
 - **Map.** OpenStreetMap with numbered pins and "where am I?". Grid references match the [official estate map](https://www.cityoflondon.gov.uk/assets/Services-DCCS/barbican-estate/barbican-estate-map.pdf).
 - **Works offline** after the first visit, and can be added to the home screen. Progress is stored on the device only (localStorage); there are no accounts. The only analytics are anonymous visit counts (see Analytics below).
@@ -27,6 +28,20 @@ npm run check
 ```
 
 That checks ids, coordinates, theme tags, opening-rule formats and the service worker's file list, and fails if the generated search files are out of date (so forgetting `npm run seo` can't reach production unnoticed).
+
+### Closing and reopening a stop
+
+Add `closure` to the stop. The app switches over on the `from` date (the first closed day), using the phone's own calendar, so it works offline:
+
+```js
+closure: {
+  from: "2027-01-04",
+  label: "Closed for renovation",
+  outlook: "It's expected to reopen around 2030, but no date is confirmed.",
+},
+```
+
+The static pages can't switch by date, so they say "Closed for renovation from 4 January 2027" as soon as you run `npm run seo`. To reopen the stop, delete `closure`, check its directions and opening details, and look for other mentions of the closure in `content/tour.js` (such as `beforeYouGo`).
 
 ### Photos
 

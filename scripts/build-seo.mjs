@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import { meta, stops, parts, themes, themesOutro, beforeYouGo, finish } from "../content/tour.js";
 import { photos } from "../content/photos.js";
 import { reportUrl } from "../lib/report.js";
+import { closureNotice } from "../lib/closure.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://www.barbicantour.uk";
@@ -30,6 +31,10 @@ const ACCESS = { outdoor: null, free: "Free interior", ticketed: "Ticketed", boo
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const decode = (s) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const plain = (s) => decode(String(s).replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+// These pages can't switch by date, so a stop with a closure is described as "closed from <date>"
+// and leaves out its directions, opening details and checklist.
+const forPage = (s) =>
+  s.closure ? { ...s, getThere: null, onArrival: null, practical: null, lookFor: null, tip: null, access: null, duration: closureNotice(s) } : s;
 const stopUrl = (id) => `${SITE}/stop/${id}/`;
 const stopPath = (id) => `/stop/${id}/`;
 
@@ -60,7 +65,7 @@ const truncate = (s, n) => {
 const firstSentence = (s) => (plain(s).match(/^.*?[.!?](?=\s|$)/) || [plain(s)])[0];
 
 const stopSummary = (s, i) => {
-  const lead = firstSentence((s.context || s.onArrival || s.getThere)[0]);
+  const lead = s.closure ? `${closureNotice(s)}.` : firstSentence((s.context || s.onArrival || s.getThere)[0]);
   return truncate(`Stop ${i + 1} of ${stops.length} on a self-guided Barbican Estate tour: ${s.tagline.replace(/\.$/, "")}. ${lead}`, 158);
 };
 
@@ -133,7 +138,8 @@ const social = ({ title, description, url }) => `  <meta property="og:type" cont
 
 const footer = (s, i) => `<footer class="credits"><p>Something wrong or out of date? <a href="${esc(reportUrl({ email: REPORT_EMAIL, tour: "Barbican Estate tour", page: `${i + 1}. ${s.title}`, url: stopUrl(s.id) }))}">Report a problem</a></p><p><b>Free to use, forever.</b> © 2026 Dilyan Damyanov. An independent guide, not affiliated with the Barbican Centre or the City of London. Tour text: <a href="${LICENCE_URL}" rel="license noopener">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/dilyand/barbican" rel="noopener">AGPL-3.0, on GitHub</a>.</p></footer>`;
 
-function stopPage(s, i) {
+function stopPage(stop, i) {
+  const s = forPage(stop);
   const part = parts.find((p) => p.n === s.part);
   const prev = stops[i - 1];
   const next = stops[i + 1];
@@ -157,7 +163,7 @@ function stopPage(s, i) {
   <link rel="apple-touch-icon" href="/icons/icon-180.png">
   <link rel="stylesheet" href="/static-page.css">
 ${social({ title, description: desc, url })}
-  ${ld(stopLd(s, i))}
+  ${ld(stopLd(stop, i))}
 </head>
 <body>
   <header class="top"><a href="/">← Barbican Estate tour</a></header>
@@ -169,9 +175,8 @@ ${social({ title, description: desc, url })}
       <p class="facts">${esc(s.duration)}${access ? ` · ${access}` : ""}${s.optional ? " · optional detour" : ""}${s.grid ? ` · estate map ${esc(s.grid)}` : ""}</p>
       <p><a class="btn" href="/#/stop/${s.id}">Open this stop in the interactive tour</a></p>
       ${figure(s.id, true)}
-
-      <h2>Getting here</h2>
-      ${paras(s.getThere)}
+${s.closure ? `\n      <aside class="tip"><b>${esc(closureNotice(s))}.</b> ${esc(s.closure.outlook)}</aside>\n      ${(stop.lookFor?.items || []).map((it) => figure(`${s.id}--${it.id}`)).join("")}` : ""}
+${s.getThere ? `      <h2>Getting here</h2>\n      ${paras(s.getThere)}` : "      <h2>Where it is</h2>"}
       <p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${s.coords[0]},${s.coords[1]}&amp;travelmode=walking" rel="noopener">Walking directions ↗</a></p>
 ${s.onArrival ? `\n      <h2>When you arrive</h2>\n      ${paras(s.onArrival)}` : ""}
 ${s.levels ? `\n      <h2>Level by level</h2>\n      <ul>${s.levels.map((l) => `<li><b>${fixLinks(l.level)}</b> ${fixLinks(l.text)}</li>`).join("")}</ul>` : ""}
@@ -206,7 +211,7 @@ function homeFallback() {
       <p>${esc(p.blurb)}</p>
       <ol start="${stops.findIndex((s) => s.part === p.n) + 1}">${stops
             .filter((s) => s.part === p.n)
-            .map((s) => `<li><a href="${stopPath(s.id)}">${esc(s.title)}</a>: ${esc(s.tagline)}</li>`)
+            .map((s) => `<li><a href="${stopPath(s.id)}">${esc(s.title)}</a>: ${esc(s.tagline)}${s.closure ? ` . ${esc(closureNotice(s))}` : ""}</li>`)
             .join("")}</ol>`,
         )
         .join("\n      ")}
@@ -244,7 +249,7 @@ ${LICENCE_NOTE}
 
 ## The tour, in walking order
 
-${stops.map((s, i) => `- [${i + 1}. ${s.title}](${stopUrl(s.id)}): ${s.tagline}. ${s.duration}${s.optional ? ", optional detour" : ""}`).join("\n")}
+${stops.map((s, i) => `- [${i + 1}. ${s.title}](${stopUrl(s.id)}): ${s.tagline}. ${forPage(s).duration}${s.optional ? ", optional detour" : ""}`).join("\n")}
 
 ## Optional
 
@@ -264,10 +269,10 @@ function llmsFull() {
   out.push("", "## What to look for: seven recurring themes", "", ...themes.map((t) => `- **${t.name}:** ${t.text}`), "", themesOutro, "");
   for (const p of parts) {
     out.push(`## Part ${p.n}: ${p.title}`, "", p.blurb, "");
-    stops.forEach((s, i) => {
+    stops.map(forPage).forEach((s, i) => {
       if (s.part !== p.n) return;
       out.push(`### ${i + 1}. ${s.title}: ${s.tagline}`, "", `URL: ${stopUrl(s.id)}`);
-      out.push(`Time: ${s.duration}${ACCESS[s.access] ? ` · ${ACCESS[s.access]}` : ""}${s.optional ? " · optional detour" : ""}${s.grid ? ` · official estate map ${s.grid}` : ""}`);
+      out.push(`${s.closure ? "Status" : "Time"}: ${s.duration}${s.closure ? `. ${s.closure.outlook}` : ""}${ACCESS[s.access] ? ` · ${ACCESS[s.access]}` : ""}${s.optional ? " · optional detour" : ""}${s.grid ? ` · official estate map ${s.grid}` : ""}`);
       out.push(`Location: ${s.coords[0]}, ${s.coords[1]}`, "");
       const block = (label, arr) => arr?.length && out.push(`**${label}**`, "", ...arr.flatMap((t) => [toMd(t), ""]));
       block("Getting here", s.getThere);

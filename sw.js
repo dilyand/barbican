@@ -4,7 +4,7 @@
 // Map tiles: cached as you view them, capped, never bulk-downloaded
 // (per the OpenStreetMap tile usage policy).
 
-const VERSION = "v30";
+const VERSION = "v31";
 const APP_CACHE = `barbican-app-${VERSION}`;
 const TILE_CACHE = "barbican-tiles";
 const TILE_LIMIT = 600;
@@ -17,6 +17,7 @@ const APP_FILES = [
   "./content/tour.js",
   "./content/photos.js",
   "./lib/report.js",
+  "./lib/closure.js",
   "./vendor/leaflet.js",
   "./vendor/leaflet.css",
   "./manifest.webmanifest",

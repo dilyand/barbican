@@ -19,6 +19,7 @@
 //   tip         { label, text }
 //   practical   paragraphs: hours, tickets, access
 //   rules       machine-checked: { closedDays: [0-6, Sunday = 0], opens, closes, note }
+//   closure     long-term closure: { from: "YYYY-MM-DD" (first closed day), label, outlook }; see README
 //   nearby      [{ title, text }] other things at this spot (tickets, cafés, private areas)
 //   sources     [{ label, url }]
 //
@@ -40,7 +41,7 @@ export const meta = {
     { label: "Distance", value: "About 4–5 km on foot" },
     { label: "Start", value: "Farringdon station" },
     { label: "Finish", value: "Barbican station" },
-    { label: "Best day", value: "Saturday, particularly if the Conservatory is open" },
+    { label: "Best day", value: "Saturday" },
     { label: "Cost", value: "Mostly free, excluding optional exhibitions and performances" },
   ],
   plannedStart: "10:00",
@@ -54,8 +55,8 @@ export const meta = {
 export const beforeYouGo = [
   {
     id: "conservatory",
-    title: "Check the Conservatory",
-    text: "It opens only on selected dates. Admission is free but booking is recommended, and a limited number of day tickets are released online from <strong>9:30am</strong> on opening days. Renovation works are due to begin in 2027, so check availability.",
+    title: "The Conservatory is closing",
+    text: "It's closed for renovation from <strong>4 January 2027</strong> and expected to reopen around 2030. The Barbican's page has any remaining opening dates and news about reopening.",
     link: { label: "Conservatory dates and tickets", url: "https://www.barbican.org.uk/conservatory" },
   },
   {
@@ -96,7 +97,7 @@ export const themesOutro =
 export const parts = [
   { n: 1, title: "Approaching the estate", blurb: "From the historic streets of Smithfield, see the Barbican first as a skyline, then as a perimeter." },
   { n: 2, title: "Exploring the estate grounds", blurb: "Up onto the podium: gardens, highwalks, ancient walls and the lake." },
-  { n: 3, title: "The Barbican interiors", blurb: "The arts centre explored vertically, from the foyers to the Conservatory." },
+  { n: 3, title: "The Barbican interiors", blurb: "The arts centre explored vertically, from the foyers up to the Sculpture Court." },
   { n: 4, title: "Completing the circuit", blurb: "Out along the eastern highwalks, down to the street and a last look back." },
 ];
 
@@ -567,6 +568,11 @@ export const stops = [
     plan: 300,
     coords: [51.51988, -0.09263],
     access: "booking",
+    closure: {
+      from: "2027-01-04",
+      label: "Closed for renovation",
+      outlook: "It's expected to reopen around 2030, but no date is confirmed.",
+    },
     highlight: "Arguably the most extraordinary interior in the entire complex.",
     getThere: ["Enter from <strong>Level 3</strong>."],
     onArrival: ["Explore all the internal paths and upper walkways that are open on the day."],
@@ -585,7 +591,7 @@ export const stops = [
     },
     practical: [
       "Admission is free, but it opens only on selected dates. Booking is recommended; a limited number of day tickets are released online from 9:30am on opening days.",
-      "Renovation works are due to begin in 2027 (subject to planning permission), so check availability before you go.",
+      "It closes for renovation from 4 January 2027, so check for remaining dates before you go.",
     ],
     rules: { note: "Selected dates only. Check before you go." },
     sources: [{ label: "Dates and tickets", url: "https://www.barbican.org.uk/conservatory" }],

@@ -3,6 +3,7 @@ import {
 } from "./content/tour.js";
 import { photos } from "./content/photos.js";
 import { reportUrl } from "./lib/report.js";
+import { isClosed, closureDate } from "./lib/closure.js";
 
 /* ───────────────────────── State ───────────────────────── */
 
@@ -16,6 +17,16 @@ const app = document.getElementById("app");
 const idx = Object.fromEntries(stops.map((s, i) => [s.id, i]));
 const themeById = Object.fromEntries(themes.map((t) => [t.id, t]));
 const partByN = Object.fromEntries(parts.map((p) => [p.n, p]));
+
+/* Stops closed long-term keep their number and page, but navigation, timings and totals skip them. */
+const openStops = () => stops.filter((s) => !isClosed(s));
+const openBefore = (i) => stops.slice(0, i).reverse().find((s) => !isClosed(s));
+const openAfter = (i) => stops.slice(i + 1).find((s) => !isClosed(s));
+const arrivedStops = () => openStops().filter((s) => state.arrivals[s.id]);
+/** Planned minutes from the start, minus the slot of every closed stop on the way. */
+const planAt = (i) =>
+  stops.slice(0, i).reduce((plan, s, k) => (isClosed(s) ? plan - ((stops[k + 1]?.plan ?? meta.finishPlan) - s.plan) : plan), stops[i]?.plan ?? meta.finishPlan);
+const planOf = (s) => planAt(idx[s.id]);
 
 let state = load();
 let map = null;
@@ -56,21 +67,22 @@ function duration(mins) {
  * shifted by how far ahead/behind you were at the last stop you checked into.
  */
 function schedule() {
-  const arrived = stops.filter((s) => state.arrivals[s.id]);
+  const arrived = arrivedStops();
+  const finishPlan = planAt(stops.length);
   if (!arrived.length) {
     const base = todayAt(meta.plannedStart);
     return {
       live: false,
-      at: (s) => ({ ts: base + s.plan * MIN, kind: "suggested" }),
-      finishAt: base + meta.finishPlan * MIN,
+      at: (s) => (isClosed(s) ? { ts: null, kind: "closed" } : { ts: base + planOf(s) * MIN, kind: "suggested" }),
+      finishAt: base + finishPlan * MIN,
     };
   }
   const byTime = [...arrived].sort((a, b) => state.arrivals[a.id] - state.arrivals[b.id]);
   const first = byTime[0];
   const last = arrived[arrived.length - 1]; // furthest along the route
   const lastTs = state.arrivals[last.id];
-  const tourStart = state.arrivals[first.id] - first.plan * MIN;
-  const delta = Math.round((lastTs - (tourStart + last.plan * MIN)) / MIN);
+  const tourStart = state.arrivals[first.id] - planOf(first) * MIN;
+  const delta = Math.round((lastTs - (tourStart + planOf(last) * MIN)) / MIN);
   return {
     live: true,
     startedAt: state.arrivals[first.id],
@@ -78,11 +90,12 @@ function schedule() {
     lastIndex: idx[last.id],
     visited: arrived.length,
     at(s) {
+      if (isClosed(s)) return { ts: null, kind: "closed" };
       if (state.arrivals[s.id]) return { ts: state.arrivals[s.id], kind: "arrived" };
       if (idx[s.id] < idx[last.id]) return { ts: null, kind: "skipped" };
-      return { ts: lastTs + (s.plan - last.plan) * MIN, kind: "forecast" };
+      return { ts: lastTs + (planOf(s) - planOf(last)) * MIN, kind: "forecast" };
     },
-    finishAt: lastTs + (meta.finishPlan - last.plan) * MIN,
+    finishAt: lastTs + (finishPlan - planOf(last)) * MIN,
   };
 }
 
@@ -232,7 +245,7 @@ function progressStrip(currentId) {
   const segs = stops
     .map((s, i) => {
       const cls = [
-        state.arrivals[s.id] ? "done" : "",
+        isClosed(s) ? "closed" : state.arrivals[s.id] ? "done" : "",
         s.id === currentId ? "current" : "",
         i > 0 && stops[i - 1].part !== s.part ? "part-start" : "",
       ].join(" ");
@@ -240,7 +253,7 @@ function progressStrip(currentId) {
     })
     .join("");
   // Display only: at 6px tall it can't be a 44px tap target. The Route button in the top bar goes to the same place.
-  return `<div class="progress" role="img" aria-label="Route progress: ${Object.keys(state.arrivals).length} of ${stops.length} stops visited">${segs}</div>`;
+  return `<div class="progress" role="img" aria-label="Route progress: ${arrivedStops().length} of ${openStops().length} stops visited">${segs}</div>`;
 }
 
 /* ───────────────────────── Views ───────────────────────── */
@@ -252,12 +265,15 @@ function viewHome() {
   const day = new Date().getDay();
 
   const todayAlerts = [];
-  stops.forEach((s) => {
+  openStops().forEach((s) => {
     if (s.rules?.closedDays?.includes(day)) todayAlerts.push({ level: "warn", text: `<strong>${s.title}</strong> (stop ${idx[s.id] + 1}) is closed on ${DAYS[day]}s.` });
   });
-  if (day === 6) todayAlerts.unshift({ level: "info", text: "Saturday is the best day for this tour, particularly if the Conservatory is open." });
+  if (day === 6) todayAlerts.unshift({ level: "info", text: "Saturday is the best day for this tour." });
   if (!todayAlerts.length) todayAlerts.push({ level: "info", text: "Nothing on the route is routinely closed today." });
-  todayAlerts.push({ level: "info", text: "The Conservatory opens only on selected dates. Check before you set off." });
+  stops.filter((s) => isClosed(s)).forEach((s) => {
+    todayAlerts.push({ level: "info", text: `<strong>${s.title}</strong> (stop ${idx[s.id] + 1}) is closed long-term, so the tour skips it. ${s.closure.outlook}` });
+  });
+  if (!isClosed(stops[idx.conservatory])) todayAlerts.push({ level: "info", text: "The Conservatory opens only on selected dates. Check before you set off." });
 
   return `
   ${topbar("home")}
@@ -356,14 +372,15 @@ function themeList(withSpotted, focusId) {
 }
 
 function allItems() {
-  return stops.flatMap((stop) => (stop.lookFor?.items || []).map((item) => ({ stop, item })));
+  return openStops().flatMap((stop) => (stop.lookFor?.items || []).map((item) => ({ stop, item })));
 }
 
 function viewStop(id) {
   const i = idx[id];
   const s = stops[i];
-  const prev = stops[i - 1];
-  const next = stops[i + 1];
+  if (isClosed(s)) return viewClosedStop(s);
+  const prev = openBefore(i);
+  const next = openAfter(i);
   const part = partByN[s.part];
   const sched = schedule();
   const t = sched.at(s);
@@ -450,8 +467,9 @@ function viewStop(id) {
 
       ${s.sources ? `<div class="linkrow">${s.sources.map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.label} ↗</a>`).join("")}</div>` : ""}
 
+      ${skippedNote(i, next)}
       ${next
-        ? `<a class="next-card ${photos[next.id] ? "has-img" : ""}" href="#/stop/${next.id}">${photos[next.id] ? `<img src="${photos[next.id].src}" alt="" loading="lazy" decoding="async">` : ""}<span><small>Next · Stop ${i + 2}</small><b>${next.title}</b><span class="t">${next.duration}${next.access === "ticketed" ? " · ticketed" : ""}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
+        ? `<a class="next-card ${photos[next.id] ? "has-img" : ""}" href="#/stop/${next.id}">${photos[next.id] ? `<img src="${photos[next.id].src}" alt="" loading="lazy" decoding="async">` : ""}<span><small>Next · Stop ${idx[next.id] + 1}</small><b>${next.title}</b><span class="t">${next.duration}${next.access === "ticketed" ? " · ticketed" : ""}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
         : `<a class="next-card" href="#/finish"><span><small>Last stop done</small><b>Back to Barbican station</b><span class="t">and some optional extensions</span></span>${icon("next")}</a>`}
 
       ${reportLine(`${i + 1}. ${s.title}`, `stop/${s.id}/`)}
@@ -467,6 +485,50 @@ function viewStop(id) {
   </nav>`;
 }
 
+/** Says why the numbers jump when the next stop(s) are closed. */
+function skippedNote(i, next) {
+  const skipped = stops.slice(i + 1, next ? idx[next.id] : stops.length);
+  return skipped.map((s) => `<p class="skip-note">Stop ${idx[s.id] + 1}, <a href="#/stop/${s.id}">${s.title}</a>, is closed, so the tour skips it.</p>`).join("");
+}
+
+/** A stop that's closed long-term: what it is and why it matters, without directions, check-in or checklist. */
+function viewClosedStop(s) {
+  const i = idx[s.id];
+  const prev = openBefore(i);
+  const next = openAfter(i);
+  const nextHref = next ? `#/stop/${next.id}` : "#/finish";
+  const extraPhotos = (s.lookFor?.items || []).map((it) => figure(`${s.id}--${it.id}`)).join("");
+  return `
+  ${topbar("stop")}
+  ${progressStrip(s.id)}
+  <main class="has-bar" data-swipe>
+    <article class="stop closed">
+      ${figure(s.id, { cls: "bleed lead", eager: true })}
+      <header class="stop-head">
+        <p class="eyebrow">Part ${ROMAN[s.part]} · ${partByN[s.part].title}</p>
+        <div class="stop-num"><span class="n">${pad(i + 1)}</span><span class="of">/ ${stops.length}</span></div>
+        <h1>${s.title}</h1>
+        <p class="tagline">${s.tagline}</p>
+        ${alertList([{ level: "warn", text: `${s.closure.label} since ${closureDate(s)}. ${s.closure.outlook}` }])}
+      </header>
+      ${s.highlight ? `<p class="highlight">${s.highlight}</p>` : ""}
+      ${s.context ? `<section class="block"><h2>Background</h2>${paras(s.context)}</section>` : ""}
+      ${extraPhotos ? `<section class="block"><h2>Before it closed</h2>${extraPhotos}</section>` : ""}
+      <div class="linkrow">
+        <a href="#/map/${s.id}">${icon("pin", 'width="18" height="18"')}Show on map</a>
+        ${(s.sources || []).map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.label} ↗</a>`).join("")}
+      </div>
+      ${reportLine(`${i + 1}. ${s.title}`, `stop/${s.id}/`)}
+    </article>
+  </main>
+
+  <nav class="bar" aria-label="Stop navigation">
+    <a class="nav" href="${prev ? `#/stop/${prev.id}` : "#/"}" aria-label="${prev ? `Previous stop: ${prev.title}` : "Back to start"}">${icon("back")}</a>
+    <a class="btn here" href="${nextHref}">${next ? `Go to stop ${idx[next.id] + 1}` : "Go to the finish"}</a>
+    <a class="nav" href="${nextHref}" aria-label="${next ? `Next stop: ${next.title}` : "Finish"}">${icon("next")}</a>
+  </nav>`;
+}
+
 function viewRoute() {
   const sched = schedule();
   const cur = state.lastStop;
@@ -474,7 +536,7 @@ function viewRoute() {
   if (sched.live) {
     summary = `<div class="card summary">
       <div class="big ${sched.delta >= 15 ? "behind" : ""}">${deltaText(sched.delta)}</div>
-      <p>Started ${fmt(sched.startedAt)} · ${sched.visited} of ${stops.length} stops · expected to finish around ${fmt(sched.finishAt)}</p>
+      <p>Started ${fmt(sched.startedAt)} · ${sched.visited} of ${openStops().length} stops · expected to finish around ${fmt(sched.finishAt)}</p>
     </div>`;
   } else {
     summary = `<div class="card summary">
@@ -483,7 +545,14 @@ function viewRoute() {
     </div>`;
   }
 
+  const closedRow = (s) => `<li><a class="row closed ${s.id === cur ? "current" : ""}" href="#/stop/${s.id}">
+      <span class="dot">${idx[s.id] + 1}</span>
+      <span><b>${s.title}</b><small>${s.tagline}</small><span class="badges"><span class="badge">${s.closure.label}</span></span></span>
+      <span class="time"><b>–</b><small>closed</small></span>
+    </a></li>`;
+
   const row = (s) => {
+    if (isClosed(s)) return closedRow(s);
     const t = sched.at(s);
     const alerts = alertsFor(s, t.kind === "arrived" ? null : t.ts).filter((a) => a.level === "warn");
     const cls = [t.kind === "arrived" ? "done" : "", t.kind === "skipped" ? "skipped" : "", s.id === cur ? "current" : ""].join(" ");
@@ -552,7 +621,7 @@ function viewFinish() {
   const all = allItems();
   const got = all.filter((x) => state.checked[x.item.id]).length;
   // Once you've reached the last stop, stop the clock at the moment you first open this page.
-  if (sched.live && state.arrivals[stops[stops.length - 1].id] && !state.finishedAt) {
+  if (sched.live && state.arrivals[openStops().at(-1).id] && !state.finishedAt) {
     state.finishedAt = Date.now();
     save();
   }
@@ -680,7 +749,7 @@ function mountMap(focusId) {
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
 
-  const seq = [meta.start.coords, ...stops.map((s) => s.coords), meta.finish.coords];
+  const seq = [meta.start.coords, ...openStops().map((s) => s.coords), meta.finish.coords];
   L.polyline(seq, { color: "#e0601a", weight: 3, opacity: 0.8, dashArray: "4 8" }).addTo(map);
 
   const markers = {};
@@ -695,11 +764,12 @@ function mountMap(focusId) {
 
   const currentId = focusId || state.lastStop;
   stops.forEach((s, i) => {
-    const cls = [state.arrivals[s.id] ? "done" : "", s.id === currentId ? "current" : ""].join(" ");
+    const closed = isClosed(s);
+    const cls = [closed ? "closed" : state.arrivals[s.id] ? "done" : "", s.id === currentId ? "current" : ""].join(" ");
     markers[s.id] = L.marker(s.coords, {
       icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin ${cls}">${i + 1}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }),
-      keyboard: true, title: `${i + 1}. ${s.title}`, zIndexOffset: cls.includes("current") ? 1000 : 0,
-    }).bindPopup(`${photos[s.id] ? `<img class="pop-img" src="${photos[s.id].src}" alt="" loading="lazy">` : ""}<b>${i + 1}. ${s.title}</b>${s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
+      keyboard: true, title: `${i + 1}. ${s.title}${closed ? ` (${s.closure.label.toLowerCase()})` : ""}`, zIndexOffset: cls.includes("current") ? 1000 : 0,
+    }).bindPopup(`${photos[s.id] ? `<img class="pop-img" src="${photos[s.id].src}" alt="" loading="lazy">` : ""}<b>${i + 1}. ${s.title}</b>${closed ? s.closure.label : s.tagline}${s.grid ? ` · grid ${s.grid}` : ""}<br><a class="go" href="#/stop/${s.id}">Open stop →</a>`);
   });
 
   /* Stops that would overlap at the current zoom (the Barbican Centre ones are ~30 m apart)
@@ -730,7 +800,7 @@ function mountMap(focusId) {
     groups.forEach((g) => {
       if (g.length === 1) { markers[stops[g[0]].id].addTo(stopLayer); return; }
       const cur = g.some((n) => stops[n].id === currentId);
-      const done = g.every((n) => state.arrivals[stops[n].id]);
+      const done = g.some((n) => !isClosed(stops[n])) && g.every((n) => isClosed(stops[n]) || state.arrivals[stops[n].id]);
       const name = `Stops ${g.map((n) => n + 1).join(", ")}: tap to zoom in`;
       const bounds = L.latLngBounds(g.map((n) => stops[n].coords));
       L.marker(bounds.getCenter(), {
@@ -825,6 +895,11 @@ function route() {
   unmountMap();
   closeOverlay(true);
   const [, view, arg] = (location.hash || "#/").split("/");
+  // "Continue" and the map's starting view should never point at a stop that has since closed.
+  if (state.lastStop && idx[state.lastStop] != null && isClosed(stops[idx[state.lastStop]])) {
+    state.lastStop = (openAfter(idx[state.lastStop]) ?? openStops().at(-1)).id;
+    save();
+  }
   let html, after;
   if (view === "stop" && idx[arg] != null) {
     html = viewStop(arg);

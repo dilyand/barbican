@@ -107,6 +107,7 @@ h1:focus { outline: none; }
 .progress i { flex: 1; background: rgba(255, 255, 255, 0.22); }
 @media (prefers-color-scheme: dark) { .progress i { background: rgba(0, 0, 0, 0.25); } }
 .progress i.done { background: var(--bg); opacity: 0.85; }
+.progress i.closed { opacity: 0.35; }
 .progress i.current { background: var(--accent); opacity: 1; }
 .progress i.part-start { margin-left: 3px; }
 
@@ -434,6 +435,13 @@ details.block > .inner { padding-bottom: 4px; }
 .row .time b { font-size: 16px; }
 .row .time small { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 .row.skipped b { color: var(--ink-2); }
+/* closed long-term: grey, but text stays at readable contrast */
+.row.closed .dot { border-style: dashed; border-color: var(--line); background: var(--surface-2); color: var(--ink-2); box-shadow: none; }
+.row.closed b { color: var(--ink-2); font-weight: 600; }
+.stop.closed .stop-num .n { color: var(--ink-2); }
+.stop.closed .photo img { filter: grayscale(1); }
+.skip-note { margin: 24px 0 0; font-size: 15px; color: var(--ink-2); }
+.skip-note + .next-card { margin-top: 10px; }
 .row.endpoint .dot { border-radius: 10px; font-size: 12px; }
 
 .danger-zone { margin-top: 34px; display: grid; gap: 8px; }
@@ -479,6 +487,7 @@ details.block > .inner { padding-bottom: 4px; }
 }
 .pin.done { background: var(--ink); color: var(--bg); }
 .pin.current { background: var(--accent); border-color: #fff; color: var(--on-accent); width: 40px; height: 40px; font-size: 16px; }
+.pin.closed { background: var(--surface-2); color: var(--ink-2); border: 2px dashed var(--ink-2); box-shadow: none; }
 .pin.end { width: auto; min-width: 32px; padding: 0 6px; border-radius: 8px; font-size: 12px; letter-spacing: 0.02em; }
 .pin.cluster, .pin.cluster.current { width: auto; min-width: 40px; height: 36px; padding: 0 10px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
 .leaflet-div-icon { background: none; border: 0; }
