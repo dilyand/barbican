@@ -458,7 +458,7 @@ Open Monday–Saturday (until 5:30pm; 7:30pm on Tuesday and Thursday; 4pm on Sat
 
 Sources: [Library hours](https://www.barbican.org.uk/your-visit/during-your-visit/library)
 
-### 15. Barbican Art Gallery: Architecture and art
+### 15. Barbican Art Gallery: Ticketed exhibition
 
 URL: https://www.barbicantour.uk/stop/art-gallery/
 Time: 20 min minimum · Ticketed · optional detour
@@ -466,9 +466,9 @@ Location: 51.5203, -0.094
 
 **Getting here**
 
-Continue up to **Level 3**.
+If you are visiting the exhibition, continue up to **Level 3**. Otherwise, go on to the next stop.
 
-**Look for**
+**Inside, with a ticket**
 
 - The large exhibition volumes.
 - The upper-level viewing areas.
@@ -476,9 +476,11 @@ Continue up to **Level 3**.
 
 **Practical**
 
-You will generally need an exhibition ticket to see the interior. The gallery is closed on Mondays.
+You need an exhibition ticket to get in. The gallery is closed on Mondays.
 
 Allow another hour if you intend to properly explore the exhibition as well.
+
+Sources: [What's on and tickets](https://www.barbican.org.uk/whats-on/art-design)
 
 ### 16. Sculpture Court and Frobisher Crescent: The great crescent
 
@@ -488,7 +490,7 @@ Location: 51.52035, -0.09355
 
 **Getting here**
 
-From Level 3, follow signs towards the **Sculpture Court**.
+From **Level 3** (go up one floor if you skipped the gallery), follow signs towards the **Sculpture Court**.
 
 **When you arrive**
 

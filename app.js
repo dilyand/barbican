@@ -451,7 +451,7 @@ function viewStop(id) {
       ${s.sources ? `<div class="linkrow">${s.sources.map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.label} ↗</a>`).join("")}</div>` : ""}
 
       ${next
-        ? `<a class="next-card ${photos[next.id] ? "has-img" : ""}" href="#/stop/${next.id}">${photos[next.id] ? `<img src="${photos[next.id].src}" alt="" loading="lazy" decoding="async">` : ""}<span><small>Next · Stop ${i + 2}</small><b>${next.title}</b><span class="t">${next.duration}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
+        ? `<a class="next-card ${photos[next.id] ? "has-img" : ""}" href="#/stop/${next.id}">${photos[next.id] ? `<img src="${photos[next.id].src}" alt="" loading="lazy" decoding="async">` : ""}<span><small>Next · Stop ${i + 2}</small><b>${next.title}</b><span class="t">${next.duration}${next.access === "ticketed" ? " · ticketed" : ""}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
         : `<a class="next-card" href="#/finish"><span><small>Last stop done</small><b>Back to Barbican station</b><span class="t">and some optional extensions</span></span>${icon("next")}</a>`}
 
       ${reportLine(`${i + 1}. ${s.title}`, `stop/${s.id}/`)}
