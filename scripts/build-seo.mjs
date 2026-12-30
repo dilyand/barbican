@@ -14,9 +14,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { meta, stops, parts, themes, themesOutro, beforeYouGo, finish } from "../content/tour.js";
 import { photos } from "../content/photos.js";
+import { reportUrl } from "../lib/report.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://www.barbicantour.uk";
+const REPORT_EMAIL = "reports@barbicantour.uk"; // also in app.js
 const LICENCE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
 const SHARE_IMAGE = `${SITE}/images/social.jpg`;
 const SHARE_ALT = photos.hero.alt;
@@ -129,7 +131,7 @@ const social = ({ title, description, url }) => `  <meta property="og:type" cont
 
 /* ───────────── stop pages ───────────── */
 
-const footer = `<footer class="credits"><p><b>Free to use, forever.</b> © 2026 Dilyan Damyanov. An independent guide, not affiliated with the Barbican Centre or the City of London. Tour text: <a href="${LICENCE_URL}" rel="license noopener">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/dilyand/barbican" rel="noopener">AGPL-3.0, on GitHub</a>.</p></footer>`;
+const footer = (s, i) => `<footer class="credits"><p>Something wrong or out of date? <a href="${esc(reportUrl({ email: REPORT_EMAIL, tour: "Barbican Estate tour", page: `${i + 1}. ${s.title}`, url: stopUrl(s.id) }))}">Report a problem</a></p><p><b>Free to use, forever.</b> © 2026 Dilyan Damyanov. An independent guide, not affiliated with the Barbican Centre or the City of London. Tour text: <a href="${LICENCE_URL}" rel="license noopener">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/dilyand/barbican" rel="noopener">AGPL-3.0, on GitHub</a>.</p></footer>`;
 
 function stopPage(s, i) {
   const part = parts.find((p) => p.n === s.part);
@@ -183,7 +185,7 @@ ${s.sources ? `\n      <h2>Sources</h2>\n      <ul>${s.sources.map((x) => `<li><
       <p><a class="btn" href="/#/stop/${s.id}">Open this stop in the interactive tour</a></p>
     </article>
   </main>
-  ${footer}
+  ${footer(s, i)}
 </body>
 </html>
 `;

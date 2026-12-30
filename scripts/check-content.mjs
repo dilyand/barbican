@@ -75,7 +75,7 @@ for (const t of themes) {
 const sw = readFileSync(join(root, "sw.js"), "utf8");
 const precached = [...sw.matchAll(/"\.\/([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
 for (const f of precached) if (!existsSync(join(root, f))) fail("sw.js", `precaches ./${f}, which doesn't exist`);
-for (const f of ["index.html", "styles.css", "app.js", "content/tour.js", "vendor/leaflet.js"]) {
+for (const f of ["index.html", "styles.css", "app.js", "content/tour.js", "lib/report.js", "vendor/leaflet.js"]) {
   if (!precached.includes(f)) fail("sw.js", `doesn't precache ./${f}`);
 }
 

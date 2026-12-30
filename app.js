@@ -2,10 +2,13 @@ import {
   meta, stops, parts, themes, themesOutro, beforeYouGo, finish, OFFICIAL_MAP_URL,
 } from "./content/tour.js";
 import { photos } from "./content/photos.js";
+import { reportUrl } from "./lib/report.js";
 
 /* ───────────────────────── State ───────────────────────── */
 
 const KEY = "barbican-tour:v1";
+const SITE = "https://www.barbicantour.uk";
+const REPORT_EMAIL = "reports@barbicantour.uk"; // also in scripts/build-seo.mjs
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const ROMAN = ["", "I", "II", "III", "IV"];
 
@@ -161,6 +164,10 @@ const accessLabel = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const photoFor = (stopId, itemId) => photos[itemId ? `${stopId}--${itemId}` : stopId];
 
+const reportHref = (page, path = "") => esc(reportUrl({ email: REPORT_EMAIL, tour: "Barbican Estate tour", page, url: `${SITE}/${path}` }));
+const reportLine = (page, path) => `<p class="report">Something wrong or out of date? <a href="${reportHref(page, path)}">Report a problem</a></p>`;
+const reportFooter = () => `<p>Found a mistake or a bug? Email <a href="${reportHref("Home")}">${REPORT_EMAIL}</a>.</p>`;
+
 /** Short attribution line: author linked to the source page, licence linked to its deed. */
 function credit(p) {
   const lic = p.licenseUrl ? `<a href="${p.licenseUrl}" target="_blank" rel="noopener license">${esc(p.license)}</a>` : esc(p.license);
@@ -313,6 +320,7 @@ function viewHome() {
 
     <footer class="credits">
       <p class="licence"><b>Free to use, forever.</b> © 2026 Dilyan Damyanov. An independent guide, not affiliated with the Barbican Centre or the City of London. Tour text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (share it, but don't sell it). Code: <a href="https://github.com/dilyand/barbican" target="_blank" rel="noopener">AGPL-3.0, on GitHub</a>.</p>
+      ${reportFooter()}
       <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Grid references refer to the <a href="${OFFICIAL_MAP_URL}" target="_blank" rel="noopener">official Barbican Estate map</a> (City of London). Opening details change, so check venues' own pages before you go.</p>
       <details class="photo-credits">
         <summary>Photo credits</summary>
@@ -445,6 +453,8 @@ function viewStop(id) {
       ${next
         ? `<a class="next-card ${photos[next.id] ? "has-img" : ""}" href="#/stop/${next.id}">${photos[next.id] ? `<img src="${photos[next.id].src}" alt="" loading="lazy" decoding="async">` : ""}<span><small>Next · Stop ${i + 2}</small><b>${next.title}</b><span class="t">${next.duration}${next.optional ? " · optional" : ""}</span></span>${icon("next")}</a>`
         : `<a class="next-card" href="#/finish"><span><small>Last stop done</small><b>Back to Barbican station</b><span class="t">and some optional extensions</span></span>${icon("next")}</a>`}
+
+      ${reportLine(`${i + 1}. ${s.title}`, `stop/${s.id}/`)}
     </article>
   </main>
 
@@ -594,6 +604,8 @@ function viewFinish() {
       </ul>
       <p style="margin-top:12px">${finish.extensions.outro}</p>
     </section>
+
+    ${reportLine("Finish")}
 
     <div class="danger-zone">
       <button class="btn block quiet" type="button" data-act="reset">Start a new visit</button>
